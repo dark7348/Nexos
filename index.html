@@ -1,1607 +1,1643 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import {
-  LayoutDashboard,
-  Users,
-  Shield,
-  Hash,
-  Gavel,
-  Ticket,
-  Megaphone,
-  Bot,
-  ScrollText,
-  Settings,
-  Search,
-  Plus,
-  Trash2,
-  Edit3,
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  Menu,
-  X,
-  LogOut,
-  ChevronRight,
-  ChevronDown,
-  Volume2,
-  FolderOpen,
-  Radio,
-  LifeBuoy,
-  Clock,
-  Ban,
-  UserMinus,
-  ShieldAlert,
-  Send,
-  Copy,
-  RefreshCw,
-  Lock,
-  Eye,
-  EyeOff,
-  Sliders,
-  Bell,
-  Webhook,
-  KeyRound,
-  Activity,
-  Server,
-  MessageSquare,
-  UserPlus,
-  ArrowUpRight,
-  Filter,
-  Info,
-  Sparkles,
-  Terminal,
-  Check
-} from 'lucide-react';
-
-const DiscordLogo = ({ className = 'w-6 h-6' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-  </svg>
-);
-
-const INITIAL_ROLES = [
-  { id: 'r1', name: 'Fundador', color: '#ef4444', members: 2, position: 6, perms: ['ADMINISTRATOR', 'MANAGE_GUILD', 'BAN_MEMBERS', 'KICK_MEMBERS', 'MANAGE_ROLES', 'MANAGE_CHANNELS'] },
-  { id: 'r2', name: 'Diretor ADM', color: '#8b5cf6', members: 4, position: 5, perms: ['MANAGE_GUILD', 'BAN_MEMBERS', 'KICK_MEMBERS', 'MANAGE_ROLES', 'MANAGE_CHANNELS'] },
-  { id: 'r3', name: 'Moderador Sênior', color: '#f43f5e', members: 9, position: 4, perms: ['BAN_MEMBERS', 'KICK_MEMBERS', 'MODERATE_MEMBERS', 'MANAGE_MESSAGES'] },
-  { id: 'r4', name: 'Suporte / Ticket', color: '#a855f7', members: 14, position: 3, perms: ['MANAGE_MESSAGES', 'MANAGE_THREADS', 'MODERATE_MEMBERS'] },
-  { id: 'r5', name: 'VIP Nitro', color: '#ec4899', members: 86, position: 2, perms: ['SEND_MESSAGES', 'ATTACH_FILES', 'EMBED_LINKS'] },
-  { id: 'r6', name: 'Membro', color: '#71717a', members: 4820, position: 1, perms: ['SEND_MESSAGES', 'READ_MESSAGE_HISTORY'] }
-];
-
-const INITIAL_MEMBERS = [
-  { id: '918273645501928374', name: 'Kaelen.dev', tag: '@kaelen_dev', status: 'online', roles: ['r1', 'r5'], joinedAt: '12 Jan 2024', avatar: 'KD', color: 'from-red-500 to-purple-600', history: [{ type: 'Cargo', text: 'Promovido a Fundador', date: '12 Jan 2024' }] },
-  { id: '827364519203847561', name: 'Nyra Silva', tag: '@nyra.adm', status: 'online', roles: ['r2'], joinedAt: '03 Mar 2024', avatar: 'NS', color: 'from-purple-500 to-indigo-600', history: [{ type: 'Cargo', text: 'Adicionado cargo Diretor ADM', date: '10 Abr 2024' }] },
-  { id: '736451928374655412', name: 'Rafael Costa', tag: '@rafael_gg', status: 'idle', roles: ['r3', 'r5'], joinedAt: '19 Mai 2024', avatar: 'RC', color: 'from-rose-500 to-red-600', history: [{ type: 'Aviso', text: 'Advertência leve por caps lock', date: '02 Nov 2025' }] },
-  { id: '645192837465091823', name: 'Lucas Mendes', tag: '@lucasm', status: 'dnd', roles: ['r4'], joinedAt: '27 Jul 2024', avatar: 'LM', color: 'from-fuchsia-500 to-purple-600', history: [] },
-  { id: '554192837465908172', name: 'VexPhantom', tag: '@vex_ph', status: 'offline', roles: ['r6'], joinedAt: '08 Out 2025', avatar: 'VP', color: 'from-zinc-600 to-zinc-800', history: [{ type: 'Timeout', text: 'Timeout de 30m por spam', date: '18 Dez 2026' }] },
-  { id: '443192837465112233', name: 'Bianca Rocha', tag: '@bianca_r', status: 'online', roles: ['r5', 'r6'], joinedAt: '15 Nov 2025', avatar: 'BR', color: 'from-pink-500 to-rose-600', history: [] },
-  { id: '332192837465445566', name: 'ZeroLatency', tag: '@zero_lat', status: 'online', roles: ['r6'], joinedAt: '21 Dez 2026', avatar: 'ZL', color: 'from-zinc-500 to-neutral-700', history: [] }
-];
-
-const INITIAL_CHANNELS = [
-  { id: 'c1', name: 'INFORMAÇÕES', type: 'category', topic: 'Categoria principal de avisos e regras', members: 4820 },
-  { id: 'c2', name: 'anuncios-oficiais', type: 'announcement', category: 'INFORMAÇÕES', topic: 'Comunicados oficiais da administração', members: 4820 },
-  { id: 'c3', name: 'regras-do-servidor', type: 'text', category: 'INFORMAÇÕES', topic: 'Leia antes de interagir no servidor', members: 4820 },
-  { id: 'c4', name: 'COMUNIDADE', type: 'category', topic: 'Espaço aberto para membros', members: 4820 },
-  { id: 'c5', name: 'chat-geral', type: 'text', category: 'COMUNIDADE', topic: 'Conversas gerais da comunidade', members: 4820 },
-  { id: 'c6', name: 'suporte-rapido', type: 'support', category: 'COMUNIDADE', topic: 'Tire dúvidas rápidas ou abra um ticket', members: 1420 },
-  { id: 'c7', name: 'Call Geral 01', type: 'voice', category: 'COMUNIDADE', topic: 'Sala de voz principal', members: 18 },
-  { id: 'c8', name: 'Sala da Staff', type: 'voice', category: 'ADMINISTRAÇÃO', topic: 'Reuniões internas', members: 4 }
-];
-
-const INITIAL_MOD_LOGS = [
-  { id: 'MOD-4091', type: 'Banimento', target: 'DarkSpammer#0012', targetId: '102938475610293847', mod: 'Kaelen.dev', reason: 'Divulgação de links maliciosos em massa', date: '23 Dez 2026 • 19:42', status: 'Ativo' },
-  { id: 'MOD-4090', type: 'Timeout', target: 'VexPhantom', targetId: '554192837465908172', mod: 'Rafael Costa', reason: 'Flood contínuo no #chat-geral (30 min)', date: '23 Dez 2026 • 17:15', status: 'Expirado' },
-  { id: 'MOD-4089', type: 'Advertência', target: 'NightWolf', targetId: '998877665544332211', mod: 'Nyra Silva', reason: 'Linguagem imprópria em canal público', date: '22 Dez 2026 • 22:08', status: 'Registrado' },
-  { id: 'MOD-4088', type: 'Expulsão', target: 'BotRaid_88', targetId: '445566778899001122', mod: 'AutoMod Bot', reason: 'Tentativa de entrada simultânea suspeita', date: '21 Dez 2026 • 14:30', status: 'Concluído' }
-];
-
-const INITIAL_TICKETS = [
-  {
-    id: 'TKT-104',
-    title: 'Problema com cargo VIP após pagamento',
-    user: 'Bianca Rocha',
-    category: 'Financeiro',
-    priority: 'Urgente',
-    status: 'Aberto',
-    staff: 'Não atribuído',
-    createdAt: 'Há 12 min',
-    messages: [
-      { sender: 'Bianca Rocha', time: '21:30', text: 'Olá! Realizei a renovação do VIP Nitro mas o cargo ainda não sincronizou.' },
-      { sender: 'NEXUS Bot', time: '21:30', text: 'Seu ticket foi registrado. Um membro da equipe de suporte responderá em breve.' }
-    ]
-  },
-  {
-    id: 'TKT-103',
-    title: 'Denúncia de usuário em call de voz',
-    user: 'ZeroLatency',
-    category: 'Denúncia',
-    priority: 'Alta',
-    status: 'Em andamento',
-    staff: 'Lucas Mendes',
-    createdAt: 'Há 45 min',
-    messages: [
-      { sender: 'ZeroLatency', time: '20:55', text: 'O usuário VexPhantom estava usando soundboard alto na Call Geral 01.' },
-      { sender: 'Lucas Mendes', time: '21:02', text: 'Estou analisando o registro de voz e aplicando as medidas cabíveis.' }
-    ]
-  },
-  {
-    id: 'TKT-102',
-    title: 'Solicitação de parceria com comunidade',
-    user: 'Rafael Costa',
-    category: 'Parceria',
-    priority: 'Média',
-    status: 'Encerrado',
-    staff: 'Nyra Silva',
-    createdAt: 'Ontem',
-    messages: [
-      { sender: 'Rafael Costa', time: '14:10', text: 'Gostaria de propor uma parceria entre nossos servidores.' },
-      { sender: 'Nyra Silva', time: '15:00', text: 'Parceria aprovada! Encerrando atendimento.' }
-    ]
-  }
-];
-
-const INITIAL_AUDIT_LOGS = [
-  { id: 'AUD-901', admin: 'Kaelen.dev', type: 'Cargos', action: 'Atualizou permissões de Moderador Sênior', time: 'Hoje, 20:15', diff: { antes: { MANAGE_MESSAGES: false }, depois: { MANAGE_MESSAGES: true } } },
-  { id: 'AUD-900', admin: 'Nyra Silva', type: 'Canais', action: 'Criou canal #suporte-rapido', time: 'Hoje, 18:40', diff: { tipo: 'support', categoria: 'COMUNIDADE' } },
-  { id: 'AUD-899', admin: 'Kaelen.dev', type: 'Punições', action: 'Baniu DarkSpammer#0012', time: 'Hoje, 19:42', diff: { motivo: 'Links maliciosos', deleteMessageSeconds: 604800 } },
-  { id: 'AUD-898', admin: 'NEXUS Bot', type: 'Mensagens', action: 'Enviou anúncio oficial em #anuncios-oficiais', time: 'Ontem, 21:00', diff: { embedTitle: 'Atualização v2.4', color: '#8b5cf6' } },
-  { id: 'AUD-897', admin: 'Nyra Silva', type: 'Configurações', action: 'Ativou módulo Anti-Raid', time: 'Ontem, 16:22', diff: { antiRaid: { threshold: '10 joins / 15s', enabled: true } } }
-];
-
-const CHART_DATA = [
-  { day: 'Seg', msgs: 4200, joins: 64 },
-  { day: 'Ter', msgs: 5100, joins: 82 },
-  { day: 'Qua', msgs: 4800, joins: 71 },
-  { day: 'Qui', msgs: 6400, joins: 112 },
-  { day: 'Sex', msgs: 7900, joins: 145 },
-  { day: 'Sáb', msgs: 8600, joins: 168 },
-  { day: 'Dom', msgs: 7100, joins: 130 }
-];
-
-const STATUS_DOT = {
-  online: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]',
-  idle: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]',
-  dnd: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.7)]',
-  offline: 'bg-zinc-500'
-};
-
-const ALL_PERMISSIONS = [
-  'ADMINISTRATOR',
-  'MANAGE_GUILD',
-  'BAN_MEMBERS',
-  'KICK_MEMBERS',
-  'MODERATE_MEMBERS',
-  'MANAGE_ROLES',
-  'MANAGE_CHANNELS',
-  'MANAGE_MESSAGES',
-  'MANAGE_THREADS',
-  'EMBED_LINKS',
-  'ATTACH_FILES',
-  'SEND_MESSAGES'
-];
-
-export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [activeTab, setActiveTab] = useState('dashboard');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [toasts, setToasts] = useState([]);
-
-  const [roles, setRoles] = useState(INITIAL_ROLES);
-  const [members, setMembers] = useState(INITIAL_MEMBERS);
-  const [channels, setChannels] = useState(INITIAL_CHANNELS);
-  const [modLogs, setModLogs] = useState(INITIAL_MOD_LOGS);
-  const [tickets, setTickets] = useState(INITIAL_TICKETS);
-  const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS);
-
-  const [memberSearch, setMemberSearch] = useState('');
-  const [memberRoleFilter, setMemberRoleFilter] = useState('all');
-  const [selectedMember, setSelectedMember] = useState(null);
-
-  const [roleSearch, setRoleSearch] = useState('');
-  const [roleModalOpen, setRoleModalOpen] = useState(false);
-  const [editingRole, setEditingRole] = useState(null);
-
-  const [channelModalOpen, setChannelModalOpen] = useState(false);
-  const [editingChannel, setEditingChannel] = useState(null);
-
-  const [modSearch, setModSearch] = useState('');
-  const [modTypeFilter, setModTypeFilter] = useState('all');
-  const [newModModalOpen, setNewModModalOpen] = useState(false);
-
-  const [ticketFilter, setTicketFilter] = useState('all');
-  const [selectedTicket, setSelectedTicket] = useState(null);
-  const [ticketReply, setTicketReply] = useState('');
-
-  const [auditFilterType, setAuditFilterType] = useState('all');
-  const [auditExpandedId, setAuditExpandedId] = useState(null);
-
-  const [confirmAction, setConfirmAction] = useState(null);
-  const [confirmReason, setConfirmReason] = useState('');
-
-  const [embedForm, setEmbedForm] = useState({
-    channel: 'anuncios-oficiais',
-    content: '@everyone Nova atualização disponível no servidor!',
-    title: '🚀 NEXUS ADM — Atualização v2.4',
-    description: 'Implementamos novas proteções de **Anti-Raid**, melhoria no sistema de **Tickets** e integração preparada para **OAuth2**.',
-    color: '#8b5cf6',
-    imageUrl: '',
-    footer: 'NEXUS ADM • Sistema Oficial de Administração'
-  });
-
-  const [botModules, setBotModules] = useState({
-    automod: true,
-    tickets: true,
-    welcome: true,
-    logs: true,
-    antiraid: true
-  });
-
-  const [settingsTab, setSettingsTab] = useState('appearance');
-
-  const addToast = (message, type = 'success') => {
-    const id = Date.now() + Math.random();
-    setToasts(prev => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-    }, 3500);
-  };
-
-  const pushAudit = (type, action, diff = {}) => {
-    setAuditLogs(prev => [
-      {
-        id: `AUD-${Math.floor(902 + Math.random() * 999)}`,
-        admin: 'Kaelen.dev',
-        type,
-        action,
-        time: 'Agora mesmo',
-        diff
-      },
-      ...prev
-    ]);
-  };
-
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard Principal', icon: LayoutDashboard },
-    { id: 'members', label: 'Membros', icon: Users },
-    { id: 'roles', label: 'Cargos', icon: Shield },
-    { id: 'channels', label: 'Canais', icon: Hash },
-    { id: 'moderation', label: 'Moderação', icon: Gavel },
-    { id: 'tickets', label: 'Tickets', icon: Ticket, badge: tickets.filter(t => t.status === 'Aberto').length },
-    { id: 'announcements', label: 'Anúncios & Embed', icon: Megaphone },
-    { id: 'bot', label: 'Configuração do Bot', icon: Bot },
-    { id: 'audit', label: 'Logs Administrativos', icon: ScrollText },
-    { id: 'settings', label: 'Configurações', icon: Settings }
-  ];
-
-  const filteredMembers = useMemo(() => {
-    return members.filter(m => {
-      const matchesSearch = m.name.toLowerCase().includes(memberSearch.toLowerCase()) || m.id.includes(memberSearch);
-      const matchesRole = memberRoleFilter === 'all' || m.roles.includes(memberRoleFilter);
-      return matchesSearch && matchesRole;
-    });
-  }, [members, memberSearch, memberRoleFilter]);
-
-  const filteredRoles = useMemo(() => {
-    return roles
-      .filter(r => r.name.toLowerCase().includes(roleSearch.toLowerCase()))
-      .sort((a, b) => b.position - a.position);
-  }, [roles, roleSearch]);
-
-  const filteredModLogs = useMemo(() => {
-    return modLogs.filter(l => {
-      const matchSearch = l.target.toLowerCase().includes(modSearch.toLowerCase()) || l.reason.toLowerCase().includes(modSearch.toLowerCase()) || l.id.toLowerCase().includes(modSearch.toLowerCase());
-      const matchType = modTypeFilter === 'all' || l.type === modTypeFilter;
-      return matchSearch && matchType;
-    });
-  }, [modLogs, modSearch, modTypeFilter]);
-
-  const filteredTickets = useMemo(() => {
-    return tickets.filter(t => ticketFilter === 'all' || t.status === ticketFilter);
-  }, [tickets, ticketFilter]);
-
-  const filteredAuditLogs = useMemo(() => {
-    return auditLogs.filter(a => auditFilterType === 'all' || a.type === auditFilterType);
-  }, [auditLogs, auditFilterType]);
-
-  const executeConfirmAction = () => {
-    if (!confirmAction) return;
-    const { actionType, target, payload } = confirmAction;
-
-    if (['Timeout', 'Expulsar', 'Banir', 'Desbanir'].includes(actionType)) {
-      const reason = confirmReason.trim() || 'Ação administrativa sem motivo especificado';
-      const newLog = {
-        id: `MOD-${Math.floor(4100 + Math.random() * 800)}`,
-        type: actionType === 'Expulsar' ? 'Expulsão' : actionType === 'Banir' ? 'Banimento' : actionType,
-        target: target.name,
-        targetId: target.id,
-        mod: 'Kaelen.dev',
-        reason,
-        date: 'Agora mesmo',
-        status: actionType === 'Desbanir' ? 'Revogado' : 'Ativo'
-      };
-      setModLogs(prev => [newLog, ...prev]);
-      if (actionType === 'Expulsar' || actionType === 'Banir') {
-        setMembers(prev => prev.filter(m => m.id !== target.id));
-        if (selectedMember?.id === target.id) setSelectedMember(null);
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS ADM — Painel Administrativo Discord</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
       }
-      pushAudit('Punições', `${actionType} aplicado em ${target.name}`, { motivo: reason, targetId: target.id });
-      addToast(`${actionType} executado em ${target.name}`, actionType === 'Desbanir' ? 'success' : 'warning');
-    } else if (actionType === 'Excluir Cargo') {
-      setRoles(prev => prev.filter(r => r.id !== payload.id));
-      pushAudit('Cargos', `Excluiu o cargo ${payload.name}`, { roleId: payload.id });
-      addToast(`Cargo "${payload.name}" excluído.`);
-    } else if (actionType === 'Excluir Canal') {
-      setChannels(prev => prev.filter(c => c.id !== payload.id));
-      pushAudit('Canais', `Excluiu o canal #${payload.name}`, { channelId: payload.id });
-      addToast(`Canal "#${payload.name}" removido.`);
-    }
+    };
+  </script>
+  <style>
+    html, body { background-color: #09090b; color: #f4f4f5; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-[#09090b] text-zinc-100 antialiased">
+  <div id="root"></div>
 
-    setConfirmAction(null);
-    setConfirmReason('');
-  };
+  <script type="text/babel">
+    const { useState, useMemo, useEffect } = React;
 
-  const toggleMemberRole = (memberId, roleId) => {
-    setMembers(prev => prev.map(m => {
-      if (m.id !== memberId) return m;
-      const hasRole = m.roles.includes(roleId);
-      const nextRoles = hasRole ? m.roles.filter(r => r !== roleId) : [...m.roles, roleId];
-      const updated = { ...m, roles: nextRoles };
-      if (selectedMember?.id === memberId) setSelectedMember(updated);
-      const roleObj = roles.find(r => r.id === roleId);
-      pushAudit('Cargos', `${hasRole ? 'Removeu' : 'Aplicou'} cargo ${roleObj?.name} em ${m.name}`);
-      addToast(`Cargo ${hasRole ? 'removido de' : 'aplicado em'} ${m.name}`);
-      return updated;
-    }));
-  };
-
-  const handleSaveRole = (e) => {
-    e.preventDefault();
-    const form = new FormData(e.target);
-    const name = form.get('name').trim();
-    const color = form.get('color');
-    const perms = ALL_PERMISSIONS.filter(p => form.get(`perm_${p}`) === 'on');
-    if (!name) return;
-
-    if (editingRole) {
-      setRoles(prev => prev.map(r => r.id === editingRole.id ? { ...r, name, color, perms } : r));
-      pushAudit('Cargos', `Editou o cargo ${name}`, { color, permsCount: perms.length });
-      addToast(`Cargo "${name}" atualizado.`);
-    } else {
-      const newRole = { id: `r${Date.now()}`, name, color, members: 0, position: roles.length + 1, perms };
-      setRoles(prev => [newRole, ...prev]);
-      pushAudit('Cargos', `Criou o cargo ${name}`, { color, permsCount: perms.length });
-      addToast(`Cargo "${name}" criado.`);
-    }
-    setRoleModalOpen(false);
-    setEditingRole(null);
-  };
-
-  const handleSaveChannel = (e) => {
-    e.preventDefault();
-    const form = new FormData(e.target);
-    const name = form.get('name').trim();
-    const type = form.get('type');
-    const category = form.get('category');
-    const topic = form.get('topic').trim();
-    if (!name) return;
-
-    if (editingChannel) {
-      setChannels(prev => prev.map(c => c.id === editingChannel.id ? { ...c, name, type, category, topic } : c));
-      pushAudit('Canais', `Atualizou o canal #${name}`, { type, category });
-      addToast(`Canal "${name}" atualizado.`);
-    } else {
-      setChannels(prev => [...prev, { id: `c${Date.now()}`, name, type, category, topic, members: 0 }]);
-      pushAudit('Canais', `Criou o canal #${name}`, { type, category });
-      addToast(`Canal "${name}" criado.`);
-    }
-    setChannelModalOpen(false);
-    setEditingChannel(null);
-  };
-
-  const handleCreateManualMod = (e) => {
-    e.preventDefault();
-    const form = new FormData(e.target);
-    const target = form.get('target').trim();
-    const type = form.get('type');
-    const reason = form.get('reason').trim();
-    if (!target || !reason) return;
-    setModLogs(prev => [{
-      id: `MOD-${Math.floor(4100 + Math.random() * 800)}`,
-      type,
-      target,
-      targetId: String(Math.floor(100000000000000000 + Math.random() * 899999999999999999)),
-      mod: 'Kaelen.dev',
-      reason,
-      date: 'Agora mesmo',
-      status: 'Ativo'
-    }, ...prev]);
-    pushAudit('Punições', `Registrou ${type} manual para ${target}`, { reason });
-    addToast(`Ocorrência registrada para ${target}`);
-    setNewModModalOpen(false);
-  };
-
-  const handleSendTicketReply = (e) => {
-    e.preventDefault();
-    if (!ticketReply.trim() || !selectedTicket) return;
-    const msg = { sender: 'Kaelen.dev (Staff)', time: 'Agora', text: ticketReply.trim() };
-    setTickets(prev => prev.map(t => t.id === selectedTicket.id ? { ...t, messages: [...t.messages, msg] } : t));
-    setSelectedTicket(prev => ({ ...prev, messages: [...prev.messages, msg] }));
-    setTicketReply('');
-    addToast('Resposta enviada ao ticket.');
-  };
-
-  const updateTicketStatus = (ticketId, status) => {
-    setTickets(prev => prev.map(t => t.id === ticketId ? { ...t, status, staff: t.staff === 'Não atribuído' ? 'Kaelen.dev' : t.staff } : t));
-    if (selectedTicket?.id === ticketId) {
-      setSelectedTicket(prev => ({ ...prev, status, staff: prev.staff === 'Não atribuído' ? 'Kaelen.dev' : prev.staff }));
-    }
-    addToast(`Ticket ${ticketId} marcado como "${status}".`);
-  };
-
-  const handleSendEmbed = () => {
-    pushAudit('Mensagens', `Enviou embed em #${embedForm.channel}`, { title: embedForm.title, color: embedForm.color });
-    addToast(`Anúncio enviado para #${embedForm.channel} (pronto para webhook/bot real).`);
-  };
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-[#09090b] text-white flex items-center justify-center p-4 relative overflow-hidden font-sans selection:bg-purple-500/30 selection:text-white">
-        <div className="pointer-events-none absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-purple-600/20 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full bg-red-600/15 blur-[120px]" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
-
-        <div className="relative z-10 w-full max-w-md bg-[#111114]/80 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-8 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
-          <div className="flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-500 via-purple-600 to-indigo-600 p-[1px] shadow-[0_0_32px_rgba(139,92,246,0.45)] mb-5">
-              <div className="w-full h-full rounded-[15px] bg-[#0d0d10] flex items-center justify-center">
-                <DiscordLogo className="w-8 h-8 text-white" />
-              </div>
-            </div>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/25 text-purple-300 text-xs font-medium mb-4">
-              <Sparkles className="w-3.5 h-3.5" />
-              Plataforma SaaS Premium
-            </div>
-
-            <h1 className="text-3xl font-bold tracking-tight text-white">
-              NEXUS <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-purple-400">ADM</span>
-            </h1>
-            <p className="text-zinc-400 text-sm mt-2 leading-relaxed">
-              Central avançada de administração, moderação, tickets, auditoria e automação para servidores Discord.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2.5 my-6">
-            {[
-              { icon: Shield, label: 'OAuth2 Seguro' },
-              { icon: Activity, label: 'Logs em Tempo Real' },
-              { icon: Bot, label: 'Integração Bot' }
-            ].map((item, i) => (
-              <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-center">
-                <item.icon className="w-4 h-4 text-purple-400" />
-                <span className="text-[11px] text-zinc-300 font-medium">{item.label}</span>
-              </div>
-            ))}
-          </div>
-
-          <button
-            onClick={() => {
-              setIsAuthenticated(true);
-              addToast('Sessão iniciada em modo demonstrativo (configure OAuth2 para produção).', 'info');
-            }}
-            className="w-full py-3.5 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] active:scale-[0.99] transition-all text-white font-semibold flex items-center justify-center gap-3 shadow-[0_0_24px_rgba(88,101,242,0.4)] cursor-pointer"
-          >
-            <DiscordLogo className="w-5 h-5" />
-            Continuar com Discord
-          </button>
-
-          <div className="mt-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-2.5 text-left">
-            <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-[11px] text-amber-200/90 leading-relaxed">
-              <strong className="text-amber-300">Modo Demonstração Ativo:</strong> A estrutura está pronta para{' '}
-              <code className="font-mono bg-black/40 px-1 rounded">DISCORD_CLIENT_ID</code> e callback OAuth2 no backend. Clique acima para explorar o painel interativo completo.
-            </p>
-          </div>
-        </div>
-      </div>
+    const SvgIcon = ({ className = 'w-5 h-5', children }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </svg>
     );
-  }
 
-  const maxMsgs = Math.max(...CHART_DATA.map(d => d.msgs));
+    const LayoutDashboard = (p) => <SvgIcon {...p}><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></SvgIcon>;
+    const Users = (p) => <SvgIcon {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></SvgIcon>;
+    const Shield = (p) => <SvgIcon {...p}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></SvgIcon>;
+    const Hash = (p) => <SvgIcon {...p}><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></SvgIcon>;
+    const Gavel = (p) => <SvgIcon {...p}><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></SvgIcon>;
+    const Ticket = (p) => <SvgIcon {...p}><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></SvgIcon>;
+    const Megaphone = (p) => <SvgIcon {...p}><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></SvgIcon>;
+    const Bot = (p) => <SvgIcon {...p}><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></SvgIcon>;
+    const ScrollText = (p) => <SvgIcon {...p}><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></SvgIcon>;
+    const Settings = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></SvgIcon>;
+    const Search = (p) => <SvgIcon {...p}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></SvgIcon>;
+    const Plus = (p) => <SvgIcon {...p}><path d="M5 12h14"/><path d="M12 5v14"/></SvgIcon>;
+    const Trash2 = (p) => <SvgIcon {...p}><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></SvgIcon>;
+    const Edit3 = (p) => <SvgIcon {...p}><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></SvgIcon>;
+    const CheckCircle2 = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></SvgIcon>;
+    const AlertTriangle = (p) => <SvgIcon {...p}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></SvgIcon>;
+    const Menu = (p) => <SvgIcon {...p}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></SvgIcon>;
+    const X = (p) => <SvgIcon {...p}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></SvgIcon>;
+    const LogOut = (p) => <SvgIcon {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></SvgIcon>;
+    const ChevronDown = (p) => <SvgIcon {...p}><path d="m6 9 6 6 6-6"/></SvgIcon>;
+    const Volume2 = (p) => <SvgIcon {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></SvgIcon>;
+    const FolderOpen = (p) => <SvgIcon {...p}><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></SvgIcon>;
+    const Radio = (p) => <SvgIcon {...p}><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></SvgIcon>;
+    const LifeBuoy = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></SvgIcon>;
+    const Clock = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></SvgIcon>;
+    const Ban = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></SvgIcon>;
+    const UserMinus = (p) => <SvgIcon {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></SvgIcon>;
+    const ShieldAlert = (p) => <SvgIcon {...p}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></SvgIcon>;
+    const Send = (p) => <SvgIcon {...p}><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></SvgIcon>;
+    const RefreshCw = (p) => <SvgIcon {...p}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></SvgIcon>;
+    const Lock = (p) => <SvgIcon {...p}><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></SvgIcon>;
+    const Sliders = (p) => <SvgIcon {...p}><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></SvgIcon>;
+    const Bell = (p) => <SvgIcon {...p}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></SvgIcon>;
+    const Webhook = (p) => <SvgIcon {...p}><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></SvgIcon>;
+    const KeyRound = (p) => <SvgIcon {...p}><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></SvgIcon>;
+    const Activity = (p) => <SvgIcon {...p}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></SvgIcon>;
+    const ArrowUpRight = (p) => <SvgIcon {...p}><path d="M7 7h10v10"/><path d="M7 17 17 7"/></SvgIcon>;
+    const Info = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></SvgIcon>;
+    const Sparkles = (p) => <SvgIcon {...p}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></SvgIcon>;
+    const Check = (p) => <SvgIcon {...p}><path d="M20 6 9 17l-5-5"/></SvgIcon>;
 
-  return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex font-sans selection:bg-purple-500/30 selection:text-white overflow-x-hidden">
-      <div className="pointer-events-none fixed top-0 left-1/4 w-[600px] h-[300px] bg-purple-600/10 blur-[120px] rounded-full" />
-      <div className="pointer-events-none fixed bottom-0 right-1/4 w-[500px] h-[300px] bg-red-600/10 blur-[120px] rounded-full" />
+    const DiscordLogo = ({ className = 'w-6 h-6' }) => (
+      <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+      </svg>
+    );
 
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
+    const INITIAL_ROLES = [
+      { id: 'r1', name: 'Fundador', color: '#ef4444', members: 2, position: 6, perms: ['ADMINISTRATOR', 'MANAGE_GUILD', 'BAN_MEMBERS', 'KICK_MEMBERS', 'MANAGE_ROLES', 'MANAGE_CHANNELS'] },
+      { id: 'r2', name: 'Diretor ADM', color: '#8b5cf6', members: 4, position: 5, perms: ['MANAGE_GUILD', 'BAN_MEMBERS', 'KICK_MEMBERS', 'MANAGE_ROLES', 'MANAGE_CHANNELS'] },
+      { id: 'r3', name: 'Moderador Sênior', color: '#f43f5e', members: 9, position: 4, perms: ['BAN_MEMBERS', 'KICK_MEMBERS', 'MODERATE_MEMBERS', 'MANAGE_MESSAGES'] },
+      { id: 'r4', name: 'Suporte / Ticket', color: '#a855f7', members: 14, position: 3, perms: ['MANAGE_MESSAGES', 'MANAGE_THREADS', 'MODERATE_MEMBERS'] },
+      { id: 'r5', name: 'VIP Nitro', color: '#ec4899', members: 86, position: 2, perms: ['SEND_MESSAGES', 'ATTACH_FILES', 'EMBED_LINKS'] },
+      { id: 'r6', name: 'Membro', color: '#71717a', members: 4820, position: 1, perms: ['SEND_MESSAGES', 'READ_MESSAGE_HISTORY'] }
+    ];
 
-      <aside className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#111114]/95 backdrop-blur-xl border-r border-white/[0.07] flex flex-col transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-        <div className="p-5 flex items-center justify-between border-b border-white/[0.06]">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center shadow-[0_0_16px_rgba(139,92,246,0.4)]">
-              <DiscordLogo className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h2 className="font-bold text-sm tracking-tight text-white">NEXUS <span className="text-red-400">ADM</span></h2>
-              <p className="text-[11px] text-zinc-500 font-mono">v2.4 • SaaS</p>
-            </div>
-          </div>
-          <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden text-zinc-400 hover:text-white p-1">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    const INITIAL_MEMBERS = [
+      { id: '918273645501928374', name: 'Kaelen.dev', tag: '@kaelen_dev', status: 'online', roles: ['r1', 'r5'], joinedAt: '12 Jan 2024', avatar: 'KD', color: 'from-red-500 to-purple-600', history: [{ type: 'Cargo', text: 'Promovido a Fundador', date: '12 Jan 2024' }] },
+      { id: '827364519203847561', name: 'Nyra Silva', tag: '@nyra.adm', status: 'online', roles: ['r2'], joinedAt: '03 Mar 2024', avatar: 'NS', color: 'from-purple-500 to-indigo-600', history: [{ type: 'Cargo', text: 'Adicionado cargo Diretor ADM', date: '10 Abr 2024' }] },
+      { id: '736451928374655412', name: 'Rafael Costa', tag: '@rafael_gg', status: 'idle', roles: ['r3', 'r5'], joinedAt: '19 Mai 2024', avatar: 'RC', color: 'from-rose-500 to-red-600', history: [{ type: 'Aviso', text: 'Advertência leve por caps lock', date: '02 Nov 2025' }] },
+      { id: '645192837465091823', name: 'Lucas Mendes', tag: '@lucasm', status: 'dnd', roles: ['r4'], joinedAt: '27 Jul 2024', avatar: 'LM', color: 'from-fuchsia-500 to-purple-600', history: [] },
+      { id: '554192837465908172', name: 'VexPhantom', tag: '@vex_ph', status: 'offline', roles: ['r6'], joinedAt: '08 Out 2025', avatar: 'VP', color: 'from-zinc-600 to-zinc-800', history: [{ type: 'Timeout', text: 'Timeout de 30m por spam', date: '18 Dez 2026' }] },
+      { id: '443192837465112233', name: 'Bianca Rocha', tag: '@bianca_r', status: 'online', roles: ['r5', 'r6'], joinedAt: '15 Nov 2025', avatar: 'BR', color: 'from-pink-500 to-rose-600', history: [] },
+      { id: '332192837465445566', name: 'ZeroLatency', tag: '@zero_lat', status: 'online', roles: ['r6'], joinedAt: '21 Dez 2026', avatar: 'ZL', color: 'from-zinc-500 to-neutral-700', history: [] }
+    ];
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-          {navItems.map(item => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
-                  active
-                    ? 'bg-gradient-to-r from-purple-600/20 to-red-500/10 text-white border border-purple-500/30 shadow-[inset_0_0_12px_rgba(139,92,246,0.15)]'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-transparent'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${active ? 'text-purple-400' : 'text-zinc-500'}`} />
-                  {item.label}
-                </span>
-                {item.badge > 0 && (
-                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+    const INITIAL_CHANNELS = [
+      { id: 'c1', name: 'INFORMAÇÕES', type: 'category', topic: 'Categoria principal de avisos e regras', members: 4820 },
+      { id: 'c2', name: 'anuncios-oficiais', type: 'announcement', category: 'INFORMAÇÕES', topic: 'Comunicados oficiais da administração', members: 4820 },
+      { id: 'c3', name: 'regras-do-servidor', type: 'text', category: 'INFORMAÇÕES', topic: 'Leia antes de interagir no servidor', members: 4820 },
+      { id: 'c4', name: 'COMUNIDADE', type: 'category', topic: 'Espaço aberto para membros', members: 4820 },
+      { id: 'c5', name: 'chat-geral', type: 'text', category: 'COMUNIDADE', topic: 'Conversas gerais da comunidade', members: 4820 },
+      { id: 'c6', name: 'suporte-rapido', type: 'support', category: 'COMUNIDADE', topic: 'Tire dúvidas rápidas ou abra um ticket', members: 1420 },
+      { id: 'c7', name: 'Call Geral 01', type: 'voice', category: 'COMUNIDADE', topic: 'Sala de voz principal', members: 18 },
+      { id: 'c8', name: 'Sala da Staff', type: 'voice', category: 'ADMINISTRAÇÃO', topic: 'Reuniões internas', members: 4 }
+    ];
 
-        <div className="p-3 border-t border-white/[0.06]">
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center text-xs font-bold">
-                KD
-              </div>
-              <div className="leading-tight">
-                <p className="text-xs font-semibold text-white">Kaelen.dev</p>
-                <p className="text-[10px] text-emerald-400">Fundador • Online</p>
-              </div>
-            </div>
-            <button
-              onClick={() => { setIsAuthenticated(false); addToast('Sessão encerrada.', 'info'); }}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-              title="Sair"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </aside>
+    const INITIAL_MOD_LOGS = [
+      { id: 'MOD-4091', type: 'Banimento', target: 'DarkSpammer#0012', targetId: '102938475610293847', mod: 'Kaelen.dev', reason: 'Divulgação de links maliciosos em massa', date: '23 Dez 2026 • 19:42', status: 'Ativo' },
+      { id: 'MOD-4090', type: 'Timeout', target: 'VexPhantom', targetId: '554192837465908172', mod: 'Rafael Costa', reason: 'Flood contínuo no #chat-geral (30 min)', date: '23 Dez 2026 • 17:15', status: 'Expirado' },
+      { id: 'MOD-4089', type: 'Advertência', target: 'NightWolf', targetId: '998877665544332211', mod: 'Nyra Silva', reason: 'Linguagem imprópria em canal público', date: '22 Dez 2026 • 22:08', status: 'Registrado' },
+      { id: 'MOD-4088', type: 'Expulsão', target: 'BotRaid_88', targetId: '445566778899001122', mod: 'AutoMod Bot', reason: 'Tentativa de entrada simultânea suspeita', date: '21 Dez 2026 • 14:30', status: 'Concluído' }
+    ];
 
-      <div className="flex-1 flex flex-col min-w-0 relative z-10">
-        <header className="sticky top-0 z-30 h-16 bg-[#09090b]/80 backdrop-blur-xl border-b border-white/[0.07] px-4 lg:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg bg-white/[0.05] border border-white/[0.08] text-zinc-300"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <div className="min-w-0">
-              <h1 className="text-base lg:text-lg font-bold text-white truncate">
-                {navItems.find(n => n.id === activeTab)?.label}
-              </h1>
-            </div>
-          </div>
+    const INITIAL_TICKETS = [
+      {
+        id: 'TKT-104',
+        title: 'Problema com cargo VIP após pagamento',
+        user: 'Bianca Rocha',
+        category: 'Financeiro',
+        priority: 'Urgente',
+        status: 'Aberto',
+        staff: 'Não atribuído',
+        createdAt: 'Há 12 min',
+        messages: [
+          { sender: 'Bianca Rocha', time: '21:30', text: 'Olá! Realizei a renovação do VIP Nitro mas o cargo ainda não sincronizou.' },
+          { sender: 'NEXUS Bot', time: '21:30', text: 'Seu ticket foi registrado. Um membro da equipe de suporte responderá em breve.' }
+        ]
+      },
+      {
+        id: 'TKT-103',
+        title: 'Denúncia de usuário em call de voz',
+        user: 'ZeroLatency',
+        category: 'Denúncia',
+        priority: 'Alta',
+        status: 'Em andamento',
+        staff: 'Lucas Mendes',
+        createdAt: 'Há 45 min',
+        messages: [
+          { sender: 'ZeroLatency', time: '20:55', text: 'O usuário VexPhantom estava usando soundboard alto na Call Geral 01.' },
+          { sender: 'Lucas Mendes', time: '21:02', text: 'Estou analisando o registro de voz e aplicando as medidas cabíveis.' }
+        ]
+      },
+      {
+        id: 'TKT-102',
+        title: 'Solicitação de parceria com comunidade',
+        user: 'Rafael Costa',
+        category: 'Parceria',
+        priority: 'Média',
+        status: 'Encerrado',
+        staff: 'Nyra Silva',
+        createdAt: 'Ontem',
+        messages: [
+          { sender: 'Rafael Costa', time: '14:10', text: 'Gostaria de propor uma parceria entre nossos servidores.' },
+          { sender: 'Nyra Silva', time: '15:00', text: 'Parceria aprovada! Encerrando atendimento.' }
+        ]
+      }
+    ];
 
-          <div className="flex items-center gap-2.5">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-medium">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-              Dados Demonstrativos (API / OAuth2 Pendente)
-            </div>
-            <button
-              onClick={() => addToast('Sincronização verificada. Configure o backend para dados reais da API do Discord.', 'info')}
-              className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 transition-colors cursor-pointer"
-              title="Sincronizar"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
-          </div>
-        </header>
+    const INITIAL_AUDIT_LOGS = [
+      { id: 'AUD-901', admin: 'Kaelen.dev', type: 'Cargos', action: 'Atualizou permissões de Moderador Sênior', time: 'Hoje, 20:15', diff: { antes: { MANAGE_MESSAGES: false }, depois: { MANAGE_MESSAGES: true } } },
+      { id: 'AUD-900', admin: 'Nyra Silva', type: 'Canais', action: 'Criou canal #suporte-rapido', time: 'Hoje, 18:40', diff: { tipo: 'support', categoria: 'COMUNIDADE' } },
+      { id: 'AUD-899', admin: 'Kaelen.dev', type: 'Punições', action: 'Baniu DarkSpammer#0012', time: 'Hoje, 19:42', diff: { motivo: 'Links maliciosos', deleteMessageSeconds: 604800 } },
+      { id: 'AUD-898', admin: 'NEXUS Bot', type: 'Mensagens', action: 'Enviou anúncio oficial em #anuncios-oficiais', time: 'Ontem, 21:00', diff: { embedTitle: 'Atualização v2.4', color: '#8b5cf6' } },
+      { id: 'AUD-897', admin: 'Nyra Silva', type: 'Configurações', action: 'Ativou módulo Anti-Raid', time: 'Ontem, 16:22', diff: { antiRaid: { threshold: '10 joins / 15s', enabled: true } } }
+    ];
 
-        <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto space-y-6">
-          {activeTab === 'dashboard' && (
-            <div className="space-y-6">
-              <div className="p-5 rounded-2xl bg-gradient-to-r from-[#18181b] via-[#141418] to-[#1a1325] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 via-purple-600 to-indigo-600 flex items-center justify-center text-xl font-bold shadow-[0_0_24px_rgba(139,92,246,0.35)]">
-                    NX
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-xl font-bold text-white">Nexus Community • Brasil</h2>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        Bot Online (Demo)
-                      </span>
-                    </div>
-                    <p className="text-xs text-zinc-400 font-mono mt-1">ID: 112233445566778899 • Região: South America</p>
+    const CHART_DATA = [
+      { day: 'Seg', msgs: 4200, joins: 64 },
+      { day: 'Ter', msgs: 5100, joins: 82 },
+      { day: 'Qua', msgs: 4800, joins: 71 },
+      { day: 'Qui', msgs: 6400, joins: 112 },
+      { day: 'Sex', msgs: 7900, joins: 145 },
+      { day: 'Sáb', msgs: 8600, joins: 168 },
+      { day: 'Dom', msgs: 7100, joins: 130 }
+    ];
+
+    const STATUS_DOT = {
+      online: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]',
+      idle: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]',
+      dnd: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.7)]',
+      offline: 'bg-zinc-500'
+    };
+
+    const ALL_PERMISSIONS = [
+      'ADMINISTRATOR',
+      'MANAGE_GUILD',
+      'BAN_MEMBERS',
+      'KICK_MEMBERS',
+      'MODERATE_MEMBERS',
+      'MANAGE_ROLES',
+      'MANAGE_CHANNELS',
+      'MANAGE_MESSAGES',
+      'MANAGE_THREADS',
+      'EMBED_LINKS',
+      'ATTACH_FILES',
+      'SEND_MESSAGES'
+    ];
+
+    function App() {
+      const [isAuthenticated, setIsAuthenticated] = useState(false);
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [toasts, setToasts] = useState([]);
+
+      const [roles, setRoles] = useState(INITIAL_ROLES);
+      const [members, setMembers] = useState(INITIAL_MEMBERS);
+      const [channels, setChannels] = useState(INITIAL_CHANNELS);
+      const [modLogs, setModLogs] = useState(INITIAL_MOD_LOGS);
+      const [tickets, setTickets] = useState(INITIAL_TICKETS);
+      const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS);
+
+      const [memberSearch, setMemberSearch] = useState('');
+      const [memberRoleFilter, setMemberRoleFilter] = useState('all');
+      const [selectedMember, setSelectedMember] = useState(null);
+
+      const [roleSearch, setRoleSearch] = useState('');
+      const [roleModalOpen, setRoleModalOpen] = useState(false);
+      const [editingRole, setEditingRole] = useState(null);
+
+      const [channelModalOpen, setChannelModalOpen] = useState(false);
+      const [editingChannel, setEditingChannel] = useState(null);
+
+      const [modSearch, setModSearch] = useState('');
+      const [modTypeFilter, setModTypeFilter] = useState('all');
+      const [newModModalOpen, setNewModModalOpen] = useState(false);
+
+      const [ticketFilter, setTicketFilter] = useState('all');
+      const [selectedTicket, setSelectedTicket] = useState(null);
+      const [ticketReply, setTicketReply] = useState('');
+
+      const [auditFilterType, setAuditFilterType] = useState('all');
+      const [auditExpandedId, setAuditExpandedId] = useState(null);
+
+      const [confirmAction, setConfirmAction] = useState(null);
+      const [confirmReason, setConfirmReason] = useState('');
+
+      const [embedForm, setEmbedForm] = useState({
+        channel: 'anuncios-oficiais',
+        content: '@everyone Nova atualização disponível no servidor!',
+        title: '🚀 NEXUS ADM — Atualização v2.4',
+        description: 'Implementamos novas proteções de **Anti-Raid**, melhoria no sistema de **Tickets** e integração preparada para **OAuth2**.',
+        color: '#8b5cf6',
+        imageUrl: '',
+        footer: 'NEXUS ADM • Sistema Oficial de Administração'
+      });
+
+      const [botModules, setBotModules] = useState({
+        automod: true,
+        tickets: true,
+        welcome: true,
+        logs: true,
+        antiraid: true
+      });
+
+      const [settingsTab, setSettingsTab] = useState('appearance');
+
+      const addToast = (message, type = 'success') => {
+        const id = Date.now() + Math.random();
+        setToasts(prev => [...prev, { id, message, type }]);
+        setTimeout(() => {
+          setToasts(prev => prev.filter(t => t.id !== id));
+        }, 3500);
+      };
+
+      const pushAudit = (type, action, diff = {}) => {
+        setAuditLogs(prev => [
+          {
+            id: `AUD-${Math.floor(902 + Math.random() * 999)}`,
+            admin: 'Kaelen.dev',
+            type,
+            action,
+            time: 'Agora mesmo',
+            diff
+          },
+          ...prev
+        ]);
+      };
+
+      const navItems = [
+        { id: 'dashboard', label: 'Dashboard Principal', icon: LayoutDashboard },
+        { id: 'members', label: 'Membros', icon: Users },
+        { id: 'roles', label: 'Cargos', icon: Shield },
+        { id: 'channels', label: 'Canais', icon: Hash },
+        { id: 'moderation', label: 'Moderação', icon: Gavel },
+        { id: 'tickets', label: 'Tickets', icon: Ticket, badge: tickets.filter(t => t.status === 'Aberto').length },
+        { id: 'announcements', label: 'Anúncios & Embed', icon: Megaphone },
+        { id: 'bot', label: 'Configuração do Bot', icon: Bot },
+        { id: 'audit', label: 'Logs Administrativos', icon: ScrollText },
+        { id: 'settings', label: 'Configurações', icon: Settings }
+      ];
+
+      const filteredMembers = useMemo(() => {
+        return members.filter(m => {
+          const matchesSearch = m.name.toLowerCase().includes(memberSearch.toLowerCase()) || m.id.includes(memberSearch);
+          const matchesRole = memberRoleFilter === 'all' || m.roles.includes(memberRoleFilter);
+          return matchesSearch && matchesRole;
+        });
+      }, [members, memberSearch, memberRoleFilter]);
+
+      const filteredRoles = useMemo(() => {
+        return roles
+          .filter(r => r.name.toLowerCase().includes(roleSearch.toLowerCase()))
+          .sort((a, b) => b.position - a.position);
+      }, [roles, roleSearch]);
+
+      const filteredModLogs = useMemo(() => {
+        return modLogs.filter(l => {
+          const matchSearch = l.target.toLowerCase().includes(modSearch.toLowerCase()) || l.reason.toLowerCase().includes(modSearch.toLowerCase()) || l.id.toLowerCase().includes(modSearch.toLowerCase());
+          const matchType = modTypeFilter === 'all' || l.type === modTypeFilter;
+          return matchSearch && matchType;
+        });
+      }, [modLogs, modSearch, modTypeFilter]);
+
+      const filteredTickets = useMemo(() => {
+        return tickets.filter(t => ticketFilter === 'all' || t.status === ticketFilter);
+      }, [tickets, ticketFilter]);
+
+      const filteredAuditLogs = useMemo(() => {
+        return auditLogs.filter(a => auditFilterType === 'all' || a.type === auditFilterType);
+      }, [auditLogs, auditFilterType]);
+
+      const executeConfirmAction = () => {
+        if (!confirmAction) return;
+        const { actionType, target, payload } = confirmAction;
+
+        if (['Timeout', 'Expulsar', 'Banir', 'Desbanir'].includes(actionType)) {
+          const reason = confirmReason.trim() || 'Ação administrativa sem motivo especificado';
+          const newLog = {
+            id: `MOD-${Math.floor(4100 + Math.random() * 800)}`,
+            type: actionType === 'Expulsar' ? 'Expulsão' : actionType === 'Banir' ? 'Banimento' : actionType,
+            target: target.name,
+            targetId: target.id,
+            mod: 'Kaelen.dev',
+            reason,
+            date: 'Agora mesmo',
+            status: actionType === 'Desbanir' ? 'Revogado' : 'Ativo'
+          };
+          setModLogs(prev => [newLog, ...prev]);
+          if (actionType === 'Expulsar' || actionType === 'Banir') {
+            setMembers(prev => prev.filter(m => m.id !== target.id));
+            if (selectedMember?.id === target.id) setSelectedMember(null);
+          }
+          pushAudit('Punições', `${actionType} aplicado em ${target.name}`, { motivo: reason, targetId: target.id });
+          addToast(`${actionType} executado em ${target.name}`, actionType === 'Desbanir' ? 'success' : 'warning');
+        } else if (actionType === 'Excluir Cargo') {
+          setRoles(prev => prev.filter(r => r.id !== payload.id));
+          pushAudit('Cargos', `Excluiu o cargo ${payload.name}`, { roleId: payload.id });
+          addToast(`Cargo "${payload.name}" excluído.`);
+        } else if (actionType === 'Excluir Canal') {
+          setChannels(prev => prev.filter(c => c.id !== payload.id));
+          pushAudit('Canais', `Excluiu o canal #${payload.name}`, { channelId: payload.id });
+          addToast(`Canal "#${payload.name}" removido.`);
+        }
+
+        setConfirmAction(null);
+        setConfirmReason('');
+      };
+
+      const toggleMemberRole = (memberId, roleId) => {
+        setMembers(prev => prev.map(m => {
+          if (m.id !== memberId) return m;
+          const hasRole = m.roles.includes(roleId);
+          const nextRoles = hasRole ? m.roles.filter(r => r !== roleId) : [...m.roles, roleId];
+          const updated = { ...m, roles: nextRoles };
+          if (selectedMember?.id === memberId) setSelectedMember(updated);
+          const roleObj = roles.find(r => r.id === roleId);
+          pushAudit('Cargos', `${hasRole ? 'Removeu' : 'Aplicou'} cargo ${roleObj?.name} em ${m.name}`);
+          addToast(`Cargo ${hasRole ? 'removido de' : 'aplicado em'} ${m.name}`);
+          return updated;
+        }));
+      };
+
+      const handleSaveRole = (e) => {
+        e.preventDefault();
+        const form = new FormData(e.target);
+        const name = form.get('name').trim();
+        const color = form.get('color');
+        const perms = ALL_PERMISSIONS.filter(p => form.get(`perm_${p}`) === 'on');
+        if (!name) return;
+
+        if (editingRole) {
+          setRoles(prev => prev.map(r => r.id === editingRole.id ? { ...r, name, color, perms } : r));
+          pushAudit('Cargos', `Editou o cargo ${name}`, { color, permsCount: perms.length });
+          addToast(`Cargo "${name}" atualizado.`);
+        } else {
+          const newRole = { id: `r${Date.now()}`, name, color, members: 0, position: roles.length + 1, perms };
+          setRoles(prev => [newRole, ...prev]);
+          pushAudit('Cargos', `Criou o cargo ${name}`, { color, permsCount: perms.length });
+          addToast(`Cargo "${name}" criado.`);
+        }
+        setRoleModalOpen(false);
+        setEditingRole(null);
+      };
+
+      const handleSaveChannel = (e) => {
+        e.preventDefault();
+        const form = new FormData(e.target);
+        const name = form.get('name').trim();
+        const type = form.get('type');
+        const category = form.get('category');
+        const topic = form.get('topic').trim();
+        if (!name) return;
+
+        if (editingChannel) {
+          setChannels(prev => prev.map(c => c.id === editingChannel.id ? { ...c, name, type, category, topic } : c));
+          pushAudit('Canais', `Atualizou o canal #${name}`, { type, category });
+          addToast(`Canal "${name}" atualizado.`);
+        } else {
+          setChannels(prev => [...prev, { id: `c${Date.now()}`, name, type, category, topic, members: 0 }]);
+          pushAudit('Canais', `Criou o canal #${name}`, { type, category });
+          addToast(`Canal "${name}" criado.`);
+        }
+        setChannelModalOpen(false);
+        setEditingChannel(null);
+      };
+
+      const handleCreateManualMod = (e) => {
+        e.preventDefault();
+        const form = new FormData(e.target);
+        const target = form.get('target').trim();
+        const type = form.get('type');
+        const reason = form.get('reason').trim();
+        if (!target || !reason) return;
+        setModLogs(prev => [{
+          id: `MOD-${Math.floor(4100 + Math.random() * 800)}`,
+          type,
+          target,
+          targetId: String(Math.floor(100000000000000000 + Math.random() * 899999999999999999)),
+          mod: 'Kaelen.dev',
+          reason,
+          date: 'Agora mesmo',
+          status: 'Ativo'
+        }, ...prev]);
+        pushAudit('Punições', `Registrou ${type} manual para ${target}`, { reason });
+        addToast(`Ocorrência registrada para ${target}`);
+        setNewModModalOpen(false);
+      };
+
+      const handleSendTicketReply = (e) => {
+        e.preventDefault();
+        if (!ticketReply.trim() || !selectedTicket) return;
+        const msg = { sender: 'Kaelen.dev (Staff)', time: 'Agora', text: ticketReply.trim() };
+        setTickets(prev => prev.map(t => t.id === selectedTicket.id ? { ...t, messages: [...t.messages, msg] } : t));
+        setSelectedTicket(prev => ({ ...prev, messages: [...prev.messages, msg] }));
+        setTicketReply('');
+        addToast('Resposta enviada ao ticket.');
+      };
+
+      const updateTicketStatus = (ticketId, status) => {
+        setTickets(prev => prev.map(t => t.id === ticketId ? { ...t, status, staff: t.staff === 'Não atribuído' ? 'Kaelen.dev' : t.staff } : t));
+        if (selectedTicket?.id === ticketId) {
+          setSelectedTicket(prev => ({ ...prev, status, staff: prev.staff === 'Não atribuído' ? 'Kaelen.dev' : prev.staff }));
+        }
+        addToast(`Ticket ${ticketId} marcado como "${status}".`);
+      };
+
+      const handleSendEmbed = () => {
+        pushAudit('Mensagens', `Enviou embed em #${embedForm.channel}`, { title: embedForm.title, color: embedForm.color });
+        addToast(`Anúncio enviado para #${embedForm.channel} (pronto para webhook/bot real).`);
+      };
+
+      if (!isAuthenticated) {
+        return (
+          <div className="min-h-screen bg-[#09090b] text-white flex items-center justify-center p-4 relative overflow-hidden font-sans selection:bg-purple-500/30 selection:text-white">
+            <div className="pointer-events-none absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-purple-600/20 blur-[120px]" />
+            <div className="pointer-events-none absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full bg-red-600/15 blur-[120px]" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
+
+            <div className="relative z-10 w-full max-w-md bg-[#111114]/80 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-8 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+              <div className="flex flex-col items-center text-center">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-500 via-purple-600 to-indigo-600 p-[1px] shadow-[0_0_32px_rgba(139,92,246,0.45)] mb-5">
+                  <div className="w-full h-full rounded-[15px] bg-[#0d0d10] flex items-center justify-center">
+                    <DiscordLogo className="w-8 h-8 text-white" />
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setActiveTab('announcements')}
-                    className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer"
-                  >
-                    <Megaphone className="w-4 h-4" />
-                    Novo Anúncio
-                  </button>
+
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/25 text-purple-300 text-xs font-medium mb-4">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Plataforma SaaS Premium
                 </div>
+
+                <h1 className="text-3xl font-bold tracking-tight text-white">
+                  NEXUS <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-purple-400">ADM</span>
+                </h1>
+                <p className="text-zinc-400 text-sm mt-2 leading-relaxed">
+                  Central avançada de administração, moderação, tickets, auditoria e automação para servidores Discord.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-3 gap-2.5 my-6">
                 {[
-                  { label: 'Total de Membros', value: '4.820', change: '+124 essa semana', icon: Users, accent: 'from-purple-500/20 to-transparent text-purple-400 border-purple-500/20' },
-                  { label: 'Membros Online', value: '1.284', change: '26,6% ativos agora', icon: Activity, accent: 'from-emerald-500/20 to-transparent text-emerald-400 border-emerald-500/20' },
-                  { label: 'Total de Canais', value: String(channels.length), change: 'Texto, voz e suporte', icon: Hash, accent: 'from-red-500/20 to-transparent text-red-400 border-red-500/20' },
-                  { label: 'Quantidade de Cargos', value: String(roles.length), change: 'Hierarquia sincronizada', icon: Shield, accent: 'from-indigo-500/20 to-transparent text-indigo-400 border-indigo-500/20' }
-                ].map((stat, idx) => (
-                  <div key={idx} className={`p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-white/[0.15] transition-all relative overflow-hidden group`}>
-                    <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${stat.accent}`} />
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-xs font-medium text-zinc-400">{stat.label}</p>
-                        <h3 className="text-2xl font-bold text-white mt-1.5 tracking-tight">{stat.value}</h3>
-                        <p className="text-[11px] text-zinc-500 mt-1.5 flex items-center gap-1">
-                          <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
-                          {stat.change}
-                        </p>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06] text-zinc-200 group-hover:scale-105 transition-transform">
-                        <stat.icon className="w-5 h-5" />
-                      </div>
-                    </div>
+                  { icon: Shield, label: 'OAuth2 Seguro' },
+                  { icon: Activity, label: 'Logs em Tempo Real' },
+                  { icon: Bot, label: 'Integração Bot' }
+                ].map((item, i) => (
+                  <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-center">
+                    <item.icon className="w-4 h-4 text-purple-400" />
+                    <span className="text-[11px] text-zinc-300 font-medium">{item.label}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                  <div className="flex items-center justify-between mb-6">
-                    <div>
-                      <h3 className="font-semibold text-white">Atividade do Servidor</h3>
-                      <p className="text-xs text-zinc-400">Volume de mensagens nos últimos 7 dias (demonstrativo)</p>
-                    </div>
-                    <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-purple-300">
-                      44.100 msgs
+              <button
+                onClick={() => {
+                  setIsAuthenticated(true);
+                  addToast('Sessão iniciada em modo demonstrativo (configure OAuth2 para produção).', 'info');
+                }}
+                className="w-full py-3.5 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] active:scale-[0.99] transition-all text-white font-semibold flex items-center justify-center gap-3 shadow-[0_0_24px_rgba(88,101,242,0.4)] cursor-pointer"
+              >
+                <DiscordLogo className="w-5 h-5" />
+                Continuar com Discord
+              </button>
+
+              <div className="mt-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-2.5 text-left">
+                <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                  <strong className="text-amber-300">Modo Demonstração Ativo:</strong> A estrutura está pronta para{' '}
+                  <code className="font-mono bg-black/40 px-1 rounded">DISCORD_CLIENT_ID</code> e callback OAuth2 no backend. Clique acima para explorar o painel interativo completo.
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const maxMsgs = Math.max(...CHART_DATA.map(d => d.msgs));
+
+      return (
+        <div className="min-h-screen bg-[#09090b] text-zinc-100 flex font-sans selection:bg-purple-500/30 selection:text-white overflow-x-hidden">
+          <div className="pointer-events-none fixed top-0 left-1/4 w-[600px] h-[300px] bg-purple-600/10 blur-[120px] rounded-full" />
+          <div className="pointer-events-none fixed bottom-0 right-1/4 w-[500px] h-[300px] bg-red-600/10 blur-[120px] rounded-full" />
+
+          {mobileMenuOpen && (
+            <div
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+          )}
+
+          <aside className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#111114]/95 backdrop-blur-xl border-r border-white/[0.07] flex flex-col transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            <div className="p-5 flex items-center justify-between border-b border-white/[0.06]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center shadow-[0_0_16px_rgba(139,92,246,0.4)]">
+                  <DiscordLogo className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="font-bold text-sm tracking-tight text-white">NEXUS <span className="text-red-400">ADM</span></h2>
+                  <p className="text-[11px] text-zinc-500 font-mono">v2.4 • SaaS</p>
+                </div>
+              </div>
+              <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden text-zinc-400 hover:text-white p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+              {navItems.map(item => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                      active
+                        ? 'bg-gradient-to-r from-purple-600/20 to-red-500/10 text-white border border-purple-500/30 shadow-[inset_0_0_12px_rgba(139,92,246,0.15)]'
+                        : 'text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-transparent'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon className={`w-4 h-4 ${active ? 'text-purple-400' : 'text-zinc-500'}`} />
+                      {item.label}
                     </span>
+                    {item.badge > 0 && (
+                      <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="p-3 border-t border-white/[0.06]">
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center text-xs font-bold">
+                    KD
                   </div>
-                  <div className="h-56 flex items-end justify-between gap-2 sm:gap-4 px-2">
-                    {CHART_DATA.map((d, i) => {
-                      const heightPct = Math.round((d.msgs / maxMsgs) * 100);
-                      return (
-                        <div key={i} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
-                          <span className="text-[10px] font-mono text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                            {d.msgs}
+                  <div className="leading-tight">
+                    <p className="text-xs font-semibold text-white">Kaelen.dev</p>
+                    <p className="text-[10px] text-emerald-400">Fundador • Online</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => { setIsAuthenticated(false); addToast('Sessão encerrada.', 'info'); }}
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                  title="Sair"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <div className="flex-1 flex flex-col min-w-0 relative z-10">
+            <header className="sticky top-0 z-30 h-16 bg-[#09090b]/80 backdrop-blur-xl border-b border-white/[0.07] px-4 lg:px-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="lg:hidden p-2 rounded-lg bg-white/[0.05] border border-white/[0.08] text-zinc-300"
+                >
+                  <Menu className="w-5 h-5" />
+                </button>
+                <div className="min-w-0">
+                  <h1 className="text-base lg:text-lg font-bold text-white truncate">
+                    {navItems.find(n => n.id === activeTab)?.label}
+                  </h1>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-medium">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                  Dados Demonstrativos (API / OAuth2 Pendente)
+                </div>
+                <button
+                  onClick={() => addToast('Sincronização verificada. Configure o backend para dados reais da API do Discord.', 'info')}
+                  className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 transition-colors cursor-pointer"
+                  title="Sincronizar"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </button>
+              </div>
+            </header>
+
+            <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto space-y-6">
+              {activeTab === 'dashboard' && (
+                <div className="space-y-6">
+                  <div className="p-5 rounded-2xl bg-gradient-to-r from-[#18181b] via-[#141418] to-[#1a1325] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 via-purple-600 to-indigo-600 flex items-center justify-center text-xl font-bold shadow-[0_0_24px_rgba(139,92,246,0.35)]">
+                        NX
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h2 className="text-xl font-bold text-white">Nexus Community • Brasil</h2>
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Bot Online (Demo)
                           </span>
-                          <div className="w-full max-w-[44px] h-full flex items-end bg-white/[0.03] rounded-t-xl overflow-hidden">
-                            <div
-                              style={{ height: `${heightPct}%` }}
-                              className="w-full rounded-t-xl bg-gradient-to-t from-red-500/80 via-purple-600/90 to-purple-400 transition-all duration-500 group-hover:brightness-125 shadow-[0_0_20px_rgba(139,92,246,0.3)]"
-                            />
+                        </div>
+                        <p className="text-xs text-zinc-400 font-mono mt-1">ID: 112233445566778899 • Região: South America</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setActiveTab('announcements')}
+                        className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer"
+                      >
+                        <Megaphone className="w-4 h-4" />
+                        Novo Anúncio
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    {[
+                      { label: 'Total de Membros', value: '4.820', change: '+124 essa semana', icon: Users, accent: 'from-purple-500/20 to-transparent text-purple-400 border-purple-500/20' },
+                      { label: 'Membros Online', value: '1.284', change: '26,6% ativos agora', icon: Activity, accent: 'from-emerald-500/20 to-transparent text-emerald-400 border-emerald-500/20' },
+                      { label: 'Total de Canais', value: String(channels.length), change: 'Texto, voz e suporte', icon: Hash, accent: 'from-red-500/20 to-transparent text-red-400 border-red-500/20' },
+                      { label: 'Quantidade de Cargos', value: String(roles.length), change: 'Hierarquia sincronizada', icon: Shield, accent: 'from-indigo-500/20 to-transparent text-indigo-400 border-indigo-500/20' }
+                    ].map((stat, idx) => (
+                      <div key={idx} className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-white/[0.15] transition-all relative overflow-hidden group">
+                        <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${stat.accent}`} />
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <p className="text-xs font-medium text-zinc-400">{stat.label}</p>
+                            <h3 className="text-2xl font-bold text-white mt-1.5 tracking-tight">{stat.value}</h3>
+                            <p className="text-[11px] text-zinc-500 mt-1.5 flex items-center gap-1">
+                              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
+                              {stat.change}
+                            </p>
                           </div>
-                          <span className="text-xs text-zinc-400 font-medium">{d.day}</span>
+                          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06] text-zinc-200 group-hover:scale-105 transition-transform">
+                            <stat.icon className="w-5 h-5" />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
+                      <div className="flex items-center justify-between mb-6">
+                        <div>
+                          <h3 className="font-semibold text-white">Atividade do Servidor</h3>
+                          <p className="text-xs text-zinc-400">Volume de mensagens nos últimos 7 dias (demonstrativo)</p>
+                        </div>
+                        <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-purple-300">
+                          44.100 msgs
+                        </span>
+                      </div>
+                      <div className="h-56 flex items-end justify-between gap-2 sm:gap-4 px-2">
+                        {CHART_DATA.map((d, i) => {
+                          const heightPct = Math.round((d.msgs / maxMsgs) * 100);
+                          return (
+                            <div key={i} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
+                              <span className="text-[10px] font-mono text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                                {d.msgs}
+                              </span>
+                              <div className="w-full max-w-[44px] h-full flex items-end bg-white/[0.03] rounded-t-xl overflow-hidden">
+                                <div
+                                  style={{ height: `${heightPct}%` }}
+                                  className="w-full rounded-t-xl bg-gradient-to-t from-red-500/80 via-purple-600/90 to-purple-400 transition-all duration-500 group-hover:brightness-125 shadow-[0_0_20px_rgba(139,92,246,0.3)]"
+                                />
+                              </div>
+                              <span className="text-xs text-zinc-400 font-medium">{d.day}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex flex-col">
+                      <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4 text-red-400" />
+                        Alertas Administrativos
+                      </h3>
+                      <div className="space-y-3 flex-1">
+                        {[
+                          { title: 'Pico de entradas detectado', desc: 'Anti-Raid bloqueou 4 contas suspeitas.', tone: 'red' },
+                          { title: 'OAuth2 não configurado', desc: 'Adicione DISCORD_CLIENT_ID no backend.', tone: 'amber' },
+                          { title: 'Ticket urgente aguardando', desc: 'TKT-104 precisa de atendimento.', tone: 'purple' }
+                        ].map((a, i) => (
+                          <div key={i} className={`p-3.5 rounded-xl border ${a.tone === 'red' ? 'bg-red-500/10 border-red-500/20' : a.tone === 'amber' ? 'bg-amber-500/10 border-amber-500/20' : 'bg-purple-500/10 border-purple-500/20'}`}>
+                            <p className="text-xs font-semibold text-white">{a.title}</p>
+                            <p className="text-[11px] text-zinc-300 mt-0.5">{a.desc}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
+                    <h3 className="font-semibold text-white mb-4">Atividade Recente</h3>
+                    <div className="divide-y divide-white/[0.06]">
+                      {auditLogs.slice(0, 4).map(log => (
+                        <div key={log.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="flex items-center gap-3">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.06] text-purple-300 border border-white/[0.08]">
+                              {log.type}
+                            </span>
+                            <p className="text-sm text-zinc-200"><strong className="text-white">{log.admin}</strong> {log.action.toLowerCase()}</p>
+                          </div>
+                          <span className="text-xs text-zinc-500">{log.time}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'members' && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative flex-1">
+                      <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        value={memberSearch}
+                        onChange={e => setMemberSearch(e.target.value)}
+                        placeholder="Pesquisar membro por nome ou ID..."
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] focus:border-purple-500/60 focus:outline-none text-sm text-white placeholder-zinc-500"
+                      />
+                    </div>
+                    <select
+                      value={memberRoleFilter}
+                      onChange={e => setMemberRoleFilter(e.target.value)}
+                      className="px-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-zinc-200 focus:outline-none"
+                    >
+                      <option value="all">Todos os cargos</option>
+                      {roles.map(r => (
+                        <option key={r.id} value={r.id}>{r.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#111114]/90 border border-white/[0.08] overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[720px]">
+                      <thead>
+                        <tr className="border-b border-white/[0.08] text-xs text-zinc-400 uppercase tracking-wider">
+                          <th className="py-3.5 px-4">Membro</th>
+                          <th className="py-3.5 px-4">ID</th>
+                          <th className="py-3.5 px-4">Cargos</th>
+                          <th className="py-3.5 px-4">Entrada</th>
+                          <th className="py-3.5 px-4 text-right">Ações</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.05]">
+                        {filteredMembers.map(member => (
+                          <tr key={member.id} className="hover:bg-white/[0.02] transition-colors">
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-3">
+                                <div className="relative">
+                                  <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${member.color} flex items-center justify-center text-xs font-bold`}>
+                                    {member.avatar}
+                                  </div>
+                                  <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#111114] ${STATUS_DOT[member.status]}`} />
+                                </div>
+                                <div>
+                                  <p className="text-sm font-semibold text-white">{member.name}</p>
+                                  <p className="text-[11px] text-zinc-500">{member.tag}</p>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4 font-mono text-xs text-zinc-400">{member.id}</td>
+                            <td className="py-3.5 px-4">
+                              <div className="flex flex-wrap gap-1.5">
+                                {member.roles.map(rid => {
+                                  const r = roles.find(x => x.id === rid);
+                                  if (!r) return null;
+                                  return (
+                                    <span
+                                      key={rid}
+                                      className="px-2 py-0.5 rounded-md text-[11px] font-medium border flex items-center gap-1"
+                                      style={{ backgroundColor: `${r.color}18`, borderColor: `${r.color}44`, color: r.color }}
+                                    >
+                                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: r.color }} />
+                                      {r.name}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4 text-xs text-zinc-400">{member.joinedAt}</td>
+                            <td className="py-3.5 px-4 text-right">
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  onClick={() => setSelectedMember(member)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-purple-500/20 text-xs text-zinc-200 hover:text-purple-300 border border-white/[0.08] cursor-pointer"
+                                >
+                                  Gerenciar
+                                </button>
+                                <button
+                                  onClick={() => setConfirmAction({ actionType: 'Timeout', target: member })}
+                                  className="p-1.5 rounded-lg hover:bg-amber-500/15 text-zinc-400 hover:text-amber-400 cursor-pointer"
+                                  title="Timeout"
+                                >
+                                  <Clock className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => setConfirmAction({ actionType: 'Expulsar', target: member })}
+                                  className="p-1.5 rounded-lg hover:bg-orange-500/15 text-zinc-400 hover:text-orange-400 cursor-pointer"
+                                  title="Expulsar"
+                                >
+                                  <UserMinus className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => setConfirmAction({ actionType: 'Banir', target: member })}
+                                  className="p-1.5 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
+                                  title="Banir"
+                                >
+                                  <Ban className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'roles' && (
+                <div className="space-y-5">
+                  <div className="flex flex-col sm:flex-row justify-between gap-3">
+                    <div className="relative flex-1 max-w-md">
+                      <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        value={roleSearch}
+                        onChange={e => setRoleSearch(e.target.value)}
+                        placeholder="Pesquisar cargos..."
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-purple-500/60"
+                      />
+                    </div>
+                    <button
+                      onClick={() => { setEditingRole(null); setRoleModalOpen(true); }}
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-purple-600 hover:brightness-110 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Criar Cargo
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {filteredRoles.map(role => (
+                      <div key={role.id} className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-white/[0.18] transition-all flex flex-col justify-between gap-4">
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-3">
+                              <span className="w-4 h-4 rounded-full shadow-lg" style={{ backgroundColor: role.color, boxShadow: `0 0 12px ${role.color}88` }} />
+                              <div>
+                                <h3 className="font-bold text-white">{role.name}</h3>
+                                <p className="text-[11px] font-mono text-zinc-500">Hierarquia #{role.position} • {role.members} membros</p>
+                              </div>
+                            </div>
+                            <div className="flex gap-1">
+                              <button
+                                onClick={() => { setEditingRole(role); setRoleModalOpen(true); }}
+                                className="p-1.5 rounded-lg hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => setConfirmAction({ actionType: 'Excluir Cargo', payload: role })}
+                                className="p-1.5 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5 mt-4">
+                            {role.perms.slice(0, 4).map(p => (
+                              <span key={p} className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] font-mono text-[10px] text-zinc-300">
+                                {p}
+                              </span>
+                            ))}
+                            {role.perms.length > 4 && (
+                              <span className="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-mono text-[10px]">
+                                +{role.perms.length - 4}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'channels' && (
+                <div className="space-y-5">
+                  <div className="flex justify-between items-center">
+                    <p className="text-sm text-zinc-400">Gerencie categorias, canais de texto, voz, anúncios e suporte.</p>
+                    <button
+                      onClick={() => { setEditingChannel(null); setChannelModalOpen(true); }}
+                      className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Novo Canal
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {channels.map(ch => {
+                      const Icon = ch.type === 'category' ? FolderOpen : ch.type === 'voice' ? Volume2 : ch.type === 'announcement' ? Radio : ch.type === 'support' ? LifeBuoy : Hash;
+                      return (
+                        <div
+                          key={ch.id}
+                          className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                            ch.type === 'category'
+                              ? 'bg-purple-500/10 border-purple-500/25'
+                              : 'bg-[#111114]/90 border-white/[0.07] sm:ml-6'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Icon className={`w-4 h-4 ${ch.type === 'category' ? 'text-purple-400' : ch.type === 'voice' ? 'text-emerald-400' : ch.type === 'announcement' ? 'text-red-400' : 'text-zinc-400'}`} />
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-semibold text-sm text-white">{ch.name}</span>
+                                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white/[0.05] text-zinc-400">
+                                  {ch.type}
+                                </span>
+                              </div>
+                              <p className="text-xs text-zinc-500">{ch.topic}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => { setEditingChannel(ch); setChannelModalOpen(true); }}
+                              className="p-2 rounded-lg hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => setConfirmAction({ actionType: 'Excluir Canal', payload: ch })}
+                              className="p-2 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                       );
                     })}
                   </div>
                 </div>
+              )}
 
-                <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex flex-col">
-                  <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-red-400" />
-                    Alertas Administrativos
-                  </h3>
-                  <div className="space-y-3 flex-1">
-                    {[
-                      { title: 'Pico de entradas detectado', desc: 'Anti-Raid bloqueou 4 contas suspeitas.', tone: 'red' },
-                      { title: 'OAuth2 não configurado', desc: 'Adicione DISCORD_CLIENT_ID no backend.', tone: 'amber' },
-                      { title: 'Ticket urgente aguardando', desc: 'TKT-104 precisa de atendimento.', tone: 'purple' }
-                    ].map((a, i) => (
-                      <div key={i} className={`p-3.5 rounded-xl border ${a.tone === 'red' ? 'bg-red-500/10 border-red-500/20' : a.tone === 'amber' ? 'bg-amber-500/10 border-amber-500/20' : 'bg-purple-500/10 border-purple-500/20'}`}>
-                        <p className="text-xs font-semibold text-white">{a.title}</p>
-                        <p className="text-[11px] text-zinc-300 mt-0.5">{a.desc}</p>
+              {activeTab === 'moderation' && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row gap-3 justify-between">
+                    <div className="flex flex-1 gap-3 flex-col sm:flex-row">
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          value={modSearch}
+                          onChange={e => setModSearch(e.target.value)}
+                          placeholder="Buscar ocorrência, usuário ou motivo..."
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-white focus:outline-none"
+                        />
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                <h3 className="font-semibold text-white mb-4">Atividade Recente</h3>
-                <div className="divide-y divide-white/[0.06]">
-                  {auditLogs.slice(0, 4).map(log => (
-                    <div key={log.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="flex items-center gap-3">
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.06] text-purple-300 border border-white/[0.08]">
-                          {log.type}
-                        </span>
-                        <p className="text-sm text-zinc-200"><strong className="text-white">{log.admin}</strong> {log.action.toLowerCase()}</p>
-                      </div>
-                      <span className="text-xs text-zinc-500">{log.time}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'members' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    value={memberSearch}
-                    onChange={e => setMemberSearch(e.target.value)}
-                    placeholder="Pesquisar membro por nome ou ID..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] focus:border-purple-500/60 focus:outline-none text-sm text-white placeholder-zinc-500"
-                  />
-                </div>
-                <select
-                  value={memberRoleFilter}
-                  onChange={e => setMemberRoleFilter(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-zinc-200 focus:outline-none"
-                >
-                  <option value="all">Todos os cargos</option>
-                  {roles.map(r => (
-                    <option key={r.id} value={r.id}>{r.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="rounded-2xl bg-[#111114]/90 border border-white/[0.08] overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[720px]">
-                  <thead>
-                    <tr className="border-b border-white/[0.08] text-xs text-zinc-400 uppercase tracking-wider">
-                      <th className="py-3.5 px-4">Membro</th>
-                      <th className="py-3.5 px-4">ID</th>
-                      <th className="py-3.5 px-4">Cargos</th>
-                      <th className="py-3.5 px-4">Entrada</th>
-                      <th className="py-3.5 px-4 text-right">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.05]">
-                    {filteredMembers.map(member => (
-                      <tr key={member.id} className="hover:bg-white/[0.02] transition-colors">
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="relative">
-                              <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${member.color} flex items-center justify-center text-xs font-bold`}>
-                                {member.avatar}
-                              </div>
-                              <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#111114] ${STATUS_DOT[member.status]}`} />
-                            </div>
-                            <div>
-                              <p className="text-sm font-semibold text-white">{member.name}</p>
-                              <p className="text-[11px] text-zinc-500">{member.tag}</p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-zinc-400">{member.id}</td>
-                        <td className="py-3.5 px-4">
-                          <div className="flex flex-wrap gap-1.5">
-                            {member.roles.map(rid => {
-                              const r = roles.find(x => x.id === rid);
-                              if (!r) return null;
-                              return (
-                                <span
-                                  key={rid}
-                                  className="px-2 py-0.5 rounded-md text-[11px] font-medium border flex items-center gap-1"
-                                  style={{ backgroundColor: `${r.color}18`, borderColor: `${r.color}44`, color: r.color }}
-                                >
-                                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: r.color }} />
-                                  {r.name}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 text-xs text-zinc-400">{member.joinedAt}</td>
-                        <td className="py-3.5 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              onClick={() => setSelectedMember(member)}
-                              className="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-purple-500/20 text-xs text-zinc-200 hover:text-purple-300 border border-white/[0.08] cursor-pointer"
-                            >
-                              Gerenciar
-                            </button>
-                            <button
-                              onClick={() => setConfirmAction({ actionType: 'Timeout', target: member })}
-                              className="p-1.5 rounded-lg hover:bg-amber-500/15 text-zinc-400 hover:text-amber-400 cursor-pointer"
-                              title="Timeout"
-                            >
-                              <Clock className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => setConfirmAction({ actionType: 'Expulsar', target: member })}
-                              className="p-1.5 rounded-lg hover:bg-orange-500/15 text-zinc-400 hover:text-orange-400 cursor-pointer"
-                              title="Expulsar"
-                            >
-                              <UserMinus className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => setConfirmAction({ actionType: 'Banir', target: member })}
-                              className="p-1.5 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
-                              title="Banir"
-                            >
-                              <Ban className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'roles' && (
-            <div className="space-y-5">
-              <div className="flex flex-col sm:flex-row justify-between gap-3">
-                <div className="relative flex-1 max-w-md">
-                  <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    value={roleSearch}
-                    onChange={e => setRoleSearch(e.target.value)}
-                    placeholder="Pesquisar cargos..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-purple-500/60"
-                  />
-                </div>
-                <button
-                  onClick={() => { setEditingRole(null); setRoleModalOpen(true); }}
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-purple-600 hover:brightness-110 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  Criar Cargo
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {filteredRoles.map(role => (
-                  <div key={role.id} className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-white/[0.18] transition-all flex flex-col justify-between gap-4">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3">
-                          <span className="w-4 h-4 rounded-full shadow-lg" style={{ backgroundColor: role.color, boxShadow: `0 0 12px ${role.color}88` }} />
-                          <div>
-                            <h3 className="font-bold text-white">{role.name}</h3>
-                            <p className="text-[11px] font-mono text-zinc-500">Hierarquia #{role.position} • {role.members} membros</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-1">
-                          <button
-                            onClick={() => { setEditingRole(role); setRoleModalOpen(true); }}
-                            className="p-1.5 rounded-lg hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => setConfirmAction({ actionType: 'Excluir Cargo', payload: role })}
-                            className="p-1.5 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 mt-4">
-                        {role.perms.slice(0, 4).map(p => (
-                          <span key={p} className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] font-mono text-[10px] text-zinc-300">
-                            {p}
-                          </span>
-                        ))}
-                        {role.perms.length > 4 && (
-                          <span className="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-mono text-[10px]">
-                            +{role.perms.length - 4}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'channels' && (
-            <div className="space-y-5">
-              <div className="flex justify-between items-center">
-                <p className="text-sm text-zinc-400">Gerencie categorias, canais de texto, voz, anúncios e suporte.</p>
-                <button
-                  onClick={() => { setEditingChannel(null); setChannelModalOpen(true); }}
-                  className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  Novo Canal
-                </button>
-              </div>
-
-              <div className="space-y-2.5">
-                {channels.map(ch => {
-                  const Icon = ch.type === 'category' ? FolderOpen : ch.type === 'voice' ? Volume2 : ch.type === 'announcement' ? Radio : ch.type === 'support' ? LifeBuoy : Hash;
-                  return (
-                    <div
-                      key={ch.id}
-                      className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                        ch.type === 'category'
-                          ? 'bg-purple-500/10 border-purple-500/25'
-                          : 'bg-[#111114]/90 border-white/[0.07] sm:ml-6'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Icon className={`w-4 h-4 ${ch.type === 'category' ? 'text-purple-400' : ch.type === 'voice' ? 'text-emerald-400' : ch.type === 'announcement' ? 'text-red-400' : 'text-zinc-400'}`} />
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-sm text-white">{ch.name}</span>
-                            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white/[0.05] text-zinc-400">
-                              {ch.type}
-                            </span>
-                          </div>
-                          <p className="text-xs text-zinc-500">{ch.topic}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => { setEditingChannel(ch); setChannelModalOpen(true); }}
-                          className="p-2 rounded-lg hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => setConfirmAction({ actionType: 'Excluir Canal', payload: ch })}
-                          className="p-2 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'moderation' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-3 justify-between">
-                <div className="flex flex-1 gap-3 flex-col sm:flex-row">
-                  <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      value={modSearch}
-                      onChange={e => setModSearch(e.target.value)}
-                      placeholder="Buscar ocorrência, usuário ou motivo..."
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-white focus:outline-none"
-                    />
-                  </div>
-                  <select
-                    value={modTypeFilter}
-                    onChange={e => setModTypeFilter(e.target.value)}
-                    className="px-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-zinc-200"
-                  >
-                    <option value="all">Todos os tipos</option>
-                    <option value="Advertência">Advertência</option>
-                    <option value="Timeout">Timeout</option>
-                    <option value="Expulsão">Expulsão</option>
-                    <option value="Banimento">Banimento</option>
-                  </select>
-                </div>
-                <button
-                  onClick={() => setNewModModalOpen(true)}
-                  className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <ShieldAlert className="w-4 h-4" />
-                  Nova Punição
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {filteredModLogs.map(log => (
-                  <div key={log.id} className="p-4 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-xs text-zinc-500">{log.id}</span>
-                        <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                          log.type === 'Banimento' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-                          log.type === 'Timeout' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
-                          'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                        }`}>
-                          {log.type}
-                        </span>
-                        <span className="font-semibold text-white text-sm">{log.target}</span>
-                      </div>
-                      <p className="text-xs text-zinc-300">{log.reason}</p>
-                    </div>
-                    <div className="text-left md:text-right text-xs text-zinc-500">
-                      <p>Moderador: <span className="text-zinc-200">{log.mod}</span></p>
-                      <p className="mt-0.5">{log.date}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'tickets' && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                {['all', 'Aberto', 'Em andamento', 'Encerrado'].map(st => (
-                  <button
-                    key={st}
-                    onClick={() => setTicketFilter(st)}
-                    className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                      ticketFilter === st
-                        ? 'bg-purple-600/25 border-purple-500/50 text-white'
-                        : 'bg-[#111114] border-white/[0.08] text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    {st === 'all' ? 'Todos' : st}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {filteredTickets.map(t => (
-                  <div
-                    key={t.id}
-                    onClick={() => setSelectedTicket(t)}
-                    className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-purple-500/40 transition-all cursor-pointer space-y-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-zinc-500">{t.id}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        t.priority === 'Urgente' ? 'bg-red-500/20 text-red-400' :
-                        t.priority === 'Alta' ? 'bg-orange-500/20 text-orange-400' :
-                        'bg-purple-500/20 text-purple-300'
-                      }`}>
-                        {t.priority}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-white text-sm">{t.title}</h3>
-                      <p className="text-xs text-zinc-400 mt-1">{t.user} • {t.category}</p>
-                    </div>
-                    <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs">
-                      <span className={t.status === 'Aberto' ? 'text-emerald-400' : t.status === 'Em andamento' ? 'text-amber-400' : 'text-zinc-500'}>
-                        ● {t.status}
-                      </span>
-                      <span className="text-zinc-500">{t.createdAt}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'announcements' && (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] space-y-4">
-                <h3 className="font-semibold text-white flex items-center gap-2">
-                  <Megaphone className="w-4 h-4 text-purple-400" />
-                  Editor de Mensagem & Embed
-                </h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs text-zinc-400 block mb-1">Canal de destino</label>
-                    <select
-                      value={embedForm.channel}
-                      onChange={e => setEmbedForm({ ...embedForm, channel: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                    >
-                      {channels.filter(c => c.type === 'text' || c.type === 'announcement').map(c => (
-                        <option key={c.id} value={c.name}>#{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs text-zinc-400 block mb-1">Cor lateral do Embed</label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="color"
-                        value={embedForm.color}
-                        onChange={e => setEmbedForm({ ...embedForm, color: e.target.value })}
-                        className="w-10 h-9 rounded-lg bg-transparent border border-white/[0.1] cursor-pointer"
-                      />
-                      <input
-                        value={embedForm.color}
-                        onChange={e => setEmbedForm({ ...embedForm, color: e.target.value })}
-                        className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] font-mono text-xs text-white"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Conteúdo da mensagem (opcional)</label>
-                  <input
-                    value={embedForm.content}
-                    onChange={e => setEmbedForm({ ...embedForm, content: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Título do Embed</label>
-                  <input
-                    value={embedForm.title}
-                    onChange={e => setEmbedForm({ ...embedForm, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Descrição</label>
-                  <textarea
-                    rows={4}
-                    value={embedForm.description}
-                    onChange={e => setEmbedForm({ ...embedForm, description: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Rodapé (Footer)</label>
-                  <input
-                    value={embedForm.footer}
-                    onChange={e => setEmbedForm({ ...embedForm, footer: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                  />
-                </div>
-
-                <button
-                  onClick={handleSendEmbed}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-red-500 hover:brightness-110 text-white font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                  Enviar para #{embedForm.channel}
-                </button>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#313338] border border-white/[0.08] flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/[0.08]">
-                    <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                      <Hash className="w-3.5 h-3.5 text-zinc-400" />
-                      {embedForm.channel}
-                    </span>
-                    <span className="text-[10px] font-mono text-zinc-400">Pré-visualização Discord</span>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center shrink-0">
-                      <DiscordLogo className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-white text-sm">NEXUS Bot</span>
-                        <span className="px-1.5 py-0.5 rounded bg-[#5865F2] text-[9px] font-bold text-white uppercase">APP</span>
-                        <span className="text-[11px] text-zinc-400">Hoje às 21:43</span>
-                      </div>
-                      {embedForm.content && (
-                        <p className="text-sm text-[#dbdee1] mt-1">{embedForm.content}</p>
-                      )}
-                      <div
-                        className="mt-2 rounded-md bg-[#2b2d31] p-4 border-l-4 max-w-lg"
-                        style={{ borderLeftColor: embedForm.color }}
+                      <select
+                        value={modTypeFilter}
+                        onChange={e => setModTypeFilter(e.target.value)}
+                        className="px-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-zinc-200"
                       >
-                        {embedForm.title && <h4 className="font-semibold text-white text-sm mb-1.5">{embedForm.title}</h4>}
-                        <p className="text-xs text-[#dbdee1] leading-relaxed whitespace-pre-wrap">{embedForm.description}</p>
-                        {embedForm.footer && <p className="text-[11px] text-[#949ba4] mt-3 pt-2 border-t border-white/[0.06]">{embedForm.footer}</p>}
-                      </div>
+                        <option value="all">Todos os tipos</option>
+                        <option value="Advertência">Advertência</option>
+                        <option value="Timeout">Timeout</option>
+                        <option value="Expulsão">Expulsão</option>
+                        <option value="Banimento">Banimento</option>
+                      </select>
                     </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'bot' && (
-            <div className="space-y-6">
-              <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 flex items-start gap-3">
-                <Lock className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-                <p className="text-xs text-red-200/90 leading-relaxed">
-                  <strong>Segurança Crítica:</strong> Tokens do bot, Client Secret e credenciais de webhook <strong>nunca</strong> devem ser expostos no frontend. Configure-os exclusivamente em variáveis de ambiente no backend (<code className="font-mono bg-black/40 px-1 rounded">DISCORD_BOT_TOKEN</code>).
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center">
-                    <Bot className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-white">NEXUS Bot#2026</p>
-                    <p className="text-xs text-emerald-400">● Conectado (Simulação)</p>
-                  </div>
-                </div>
-                <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                  <p className="text-xs text-zinc-400">Latência Gateway</p>
-                  <p className="text-2xl font-bold font-mono text-white mt-1">38 ms</p>
-                </div>
-                <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                  <p className="text-xs text-zinc-400">Uptime</p>
-                  <p className="text-2xl font-bold font-mono text-white mt-1">99.94%</p>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                <h3 className="font-semibold text-white mb-4">Módulos Ativos</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {[
-                    { key: 'automod', name: 'AutoMod', desc: 'Filtro automático de spam e links' },
-                    { key: 'tickets', name: 'Sistema de Tickets', desc: 'Abertura e fechamento via bot' },
-                    { key: 'welcome', name: 'Boas-vindas', desc: 'Mensagem e cargo automático' },
-                    { key: 'logs', name: 'Audit Logs', desc: 'Registro de eventos em tempo real' },
-                    { key: 'antiraid', name: 'Anti-Raid', desc: 'Bloqueio contra ataques de entrada' }
-                  ].map(mod => {
-                    const enabled = botModules[mod.key];
-                    return (
-                      <div key={mod.key} className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-semibold text-white">{mod.name}</p>
-                          <p className="text-[11px] text-zinc-400">{mod.desc}</p>
-                        </div>
-                        <button
-                          onClick={() => {
-                            setBotModules(prev => ({ ...prev, [mod.key]: !enabled }));
-                            addToast(`Módulo ${mod.name} ${!enabled ? 'ativado' : 'desativado'}.`);
-                          }}
-                          className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${enabled ? 'bg-purple-600' : 'bg-zinc-700'}`}
-                        >
-                          <div className={`w-5 h-5 rounded-full bg-white transition-transform ${enabled ? 'translate-x-5' : 'translate-x-0'}`} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'audit' && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                {['all', 'Cargos', 'Canais', 'Punições', 'Mensagens', 'Configurações'].map(type => (
-                  <button
-                    key={type}
-                    onClick={() => setAuditFilterType(type)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border cursor-pointer ${
-                      auditFilterType === type
-                        ? 'bg-purple-600/25 border-purple-500/40 text-white'
-                        : 'bg-[#111114] border-white/[0.08] text-zinc-400'
-                    }`}
-                  >
-                    {type === 'all' ? 'Todos' : type}
-                  </button>
-                ))}
-              </div>
-
-              <div className="space-y-2.5">
-                {filteredAuditLogs.map(log => {
-                  const open = auditExpandedId === log.id;
-                  return (
-                    <div key={log.id} className="rounded-2xl bg-[#111114]/90 border border-white/[0.08] overflow-hidden">
-                      <button
-                        onClick={() => setAuditExpandedId(open ? null : log.id)}
-                        className="w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/[0.02]"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="font-mono text-xs text-zinc-500">{log.id}</span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/25">
-                            {log.type}
-                          </span>
-                          <p className="text-sm text-zinc-200 truncate"><strong className="text-white">{log.admin}</strong> — {log.action}</p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-xs text-zinc-500 hidden sm:inline">{log.time}</span>
-                          <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${open ? 'rotate-180' : ''}`} />
-                        </div>
-                      </button>
-                      {open && (
-                        <div className="px-4 pb-4">
-                          <pre className="p-3 rounded-xl bg-black/50 border border-white/[0.06] font-mono text-xs text-purple-200 overflow-x-auto">
-                            {JSON.stringify(log.diff, null, 2)}
-                          </pre>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'settings' && (
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              <div className="space-y-1.5">
-                {[
-                  { id: 'appearance', label: 'Aparência & Tema', icon: Sliders },
-                  { id: 'notifications', label: 'Notificações', icon: Bell },
-                  { id: 'integrations', label: 'Integrações OAuth2', icon: Webhook },
-                  { id: 'permissions', label: 'Permissões do Painel', icon: KeyRound }
-                ].map(t => (
-                  <button
-                    key={t.id}
-                    onClick={() => setSettingsTab(t.id)}
-                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer ${
-                      settingsTab === t.id ? 'bg-purple-600/20 text-white border border-purple-500/30' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <t.icon className="w-4 h-4" />
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <div className="lg:col-span-3 p-6 rounded-2xl bg-[#111114]/90 border border-white/[0.08] space-y-4">
-                <h3 className="font-bold text-white">
-                  {settingsTab === 'appearance' ? 'Identidade Visual' :
-                   settingsTab === 'notifications' ? 'Alertas e Notificações' :
-                   settingsTab === 'integrations' ? 'Configuração OAuth2 & Webhook' :
-                   'Permissões de Acesso'}
-                </h3>
-                <p className="text-sm text-zinc-400">
-                  As configurações abaixo demonstram os pontos de integração para seu backend Node.js / API oficial do Discord.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                  <div>
-                    <label className="text-xs text-zinc-400 block mb-1">Endpoint OAuth2 Callback</label>
-                    <input
-                      readOnly
-                      value="https://api.seuservidor.com/auth/discord/callback"
-                      className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] font-mono text-xs text-zinc-300"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs text-zinc-400 block mb-1">Nome do Painel</label>
-                    <input
-                      defaultValue="NEXUS ADM"
-                      className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] text-sm text-white"
-                    />
-                  </div>
-                </div>
-                <button
-                  onClick={() => addToast('Preferências salvas localmente.')}
-                  className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer"
-                >
-                  Salvar Configurações
-                </button>
-              </div>
-            </div>
-          )}
-        </main>
-      </div>
-
-      {selectedMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-md h-full bg-[#111114] border-l border-white/[0.08] p-6 overflow-y-auto flex flex-col gap-5">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-white">Perfil do Membro</h3>
-              <button onClick={() => setSelectedMember(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${selectedMember.color} flex items-center justify-center text-lg font-bold`}>
-                {selectedMember.avatar}
-              </div>
-              <div>
-                <h4 className="font-bold text-lg text-white">{selectedMember.name}</h4>
-                <p className="text-xs font-mono text-zinc-400">{selectedMember.id}</p>
-              </div>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-zinc-400 uppercase mb-2">Aplicar / Remover Cargos</p>
-              <div className="flex flex-wrap gap-2">
-                {roles.map(r => {
-                  const has = selectedMember.roles.includes(r.id);
-                  return (
                     <button
-                      key={r.id}
-                      onClick={() => toggleMemberRole(selectedMember.id, r.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 cursor-pointer ${has ? 'bg-white/10 text-white' : 'bg-transparent text-zinc-500 border-white/[0.08]'}`}
-                      style={has ? { borderColor: r.color, color: r.color } : {}}
+                      onClick={() => setNewModModalOpen(true)}
+                      className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      {has && <Check className="w-3 h-3" />}
-                      {r.name}
+                      <ShieldAlert className="w-4 h-4" />
+                      Nova Punição
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-zinc-400 uppercase mb-2">Histórico</p>
-              {selectedMember.history.length === 0 ? (
-                <p className="text-xs text-zinc-500">Nenhuma ocorrência registrada.</p>
-              ) : (
-                <div className="space-y-2">
-                  {selectedMember.history.map((h, i) => (
-                    <div key={i} className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-xs">
-                      <span className="font-semibold text-purple-300">{h.type}:</span> {h.text}
-                      <p className="text-zinc-500 mt-0.5">{h.date}</p>
-                    </div>
-                  ))}
+                  </div>
+
+                  <div className="space-y-3">
+                    {filteredModLogs.map(log => (
+                      <div key={log.id} className="p-4 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-xs text-zinc-500">{log.id}</span>
+                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                              log.type === 'Banimento' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
+                              log.type === 'Timeout' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
+                              'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                            }`}>
+                              {log.type}
+                            </span>
+                            <span className="font-semibold text-white text-sm">{log.target}</span>
+                          </div>
+                          <p className="text-xs text-zinc-300">{log.reason}</p>
+                        </div>
+                        <div className="text-left md:text-right text-xs text-zinc-500">
+                          <p>Moderador: <span className="text-zinc-200">{log.mod}</span></p>
+                          <p className="mt-0.5">{log.date}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
-            </div>
-          </div>
-        </div>
-      )}
 
-      {selectedTicket && (
-        <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-lg h-full bg-[#111114] border-l border-white/[0.08] p-6 flex flex-col">
-            <div className="flex items-start justify-between gap-2 pb-4 border-b border-white/[0.08]">
-              <div>
-                <span className="font-mono text-xs text-purple-400">{selectedTicket.id}</span>
-                <h3 className="font-bold text-white">{selectedTicket.title}</h3>
-              </div>
-              <button onClick={() => setSelectedTicket(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
-            </div>
-            <div className="flex gap-2 my-3">
-              {['Aberto', 'Em andamento', 'Encerrado'].map(st => (
-                <button
-                  key={st}
-                  onClick={() => updateTicketStatus(selectedTicket.id, st)}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium border cursor-pointer ${selectedTicket.status === st ? 'bg-purple-600/30 border-purple-500 text-white' : 'border-white/[0.08] text-zinc-400'}`}
-                >
-                  {st}
-                </button>
-              ))}
-            </div>
-            <div className="flex-1 overflow-y-auto space-y-3 py-2">
-              {selectedTicket.messages.map((m, i) => (
-                <div key={i} className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                  <div className="flex justify-between text-[11px] mb-1">
-                    <span className="font-semibold text-white">{m.sender}</span>
-                    <span className="text-zinc-500">{m.time}</span>
+              {activeTab === 'tickets' && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {['all', 'Aberto', 'Em andamento', 'Encerrado'].map(st => (
+                      <button
+                        key={st}
+                        onClick={() => setTicketFilter(st)}
+                        className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                          ticketFilter === st
+                            ? 'bg-purple-600/25 border-purple-500/50 text-white'
+                            : 'bg-[#111114] border-white/[0.08] text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        {st === 'all' ? 'Todos' : st}
+                      </button>
+                    ))}
                   </div>
-                  <p className="text-xs text-zinc-300">{m.text}</p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {filteredTickets.map(t => (
+                      <div
+                        key={t.id}
+                        onClick={() => setSelectedTicket(t)}
+                        className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-purple-500/40 transition-all cursor-pointer space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-xs text-zinc-500">{t.id}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            t.priority === 'Urgente' ? 'bg-red-500/20 text-red-400' :
+                            t.priority === 'Alta' ? 'bg-orange-500/20 text-orange-400' :
+                            'bg-purple-500/20 text-purple-300'
+                          }`}>
+                            {t.priority}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-white text-sm">{t.title}</h3>
+                          <p className="text-xs text-zinc-400 mt-1">{t.user} • {t.category}</p>
+                        </div>
+                        <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs">
+                          <span className={t.status === 'Aberto' ? 'text-emerald-400' : t.status === 'Em andamento' ? 'text-amber-400' : 'text-zinc-500'}>
+                            ● {t.status}
+                          </span>
+                          <span className="text-zinc-500">{t.createdAt}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              ))}
+              )}
+
+              {activeTab === 'announcements' && (
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                  <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] space-y-4">
+                    <h3 className="font-semibold text-white flex items-center gap-2">
+                      <Megaphone className="w-4 h-4 text-purple-400" />
+                      Editor de Mensagem & Embed
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs text-zinc-400 block mb-1">Canal de destino</label>
+                        <select
+                          value={embedForm.channel}
+                          onChange={e => setEmbedForm({ ...embedForm, channel: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
+                        >
+                          {channels.filter(c => c.type === 'text' || c.type === 'announcement').map(c => (
+                            <option key={c.id} value={c.name}>#{c.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs text-zinc-400 block mb-1">Cor lateral do Embed</label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="color"
+                            value={embedForm.color}
+                            onChange={e => setEmbedForm({ ...embedForm, color: e.target.value })}
+                            className="w-10 h-9 rounded-lg bg-transparent border border-white/[0.1] cursor-pointer"
+                          />
+                          <input
+                            value={embedForm.color}
+                            onChange={e => setEmbedForm({ ...embedForm, color: e.target.value })}
+                            className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] font-mono text-xs text-white"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-zinc-400 block mb-1">Conteúdo da mensagem (opcional)</label>
+                      <input
+                        value={embedForm.content}
+                        onChange={e => setEmbedForm({ ...embedForm, content: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs text-zinc-400 block mb-1">Título do Embed</label>
+                      <input
+                        value={embedForm.title}
+                        onChange={e => setEmbedForm({ ...embedForm, title: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs text-zinc-400 block mb-1">Descrição</label>
+                      <textarea
+                        rows={4}
+                        value={embedForm.description}
+                        onChange={e => setEmbedForm({ ...embedForm, description: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs text-zinc-400 block mb-1">Rodapé (Footer)</label>
+                      <input
+                        value={embedForm.footer}
+                        onChange={e => setEmbedForm({ ...embedForm, footer: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
+                      />
+                    </div>
+
+                    <button
+                      onClick={handleSendEmbed}
+                      className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-red-500 hover:brightness-110 text-white font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Send className="w-4 h-4" />
+                      Enviar para #{embedForm.channel}
+                    </button>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-[#313338] border border-white/[0.08] flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/[0.08]">
+                        <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                          <Hash className="w-3.5 h-3.5 text-zinc-400" />
+                          {embedForm.channel}
+                        </span>
+                        <span className="text-[10px] font-mono text-zinc-400">Pré-visualização Discord</span>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center shrink-0">
+                          <DiscordLogo className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-white text-sm">NEXUS Bot</span>
+                            <span className="px-1.5 py-0.5 rounded bg-[#5865F2] text-[9px] font-bold text-white uppercase">APP</span>
+                            <span className="text-[11px] text-zinc-400">Hoje às 21:43</span>
+                          </div>
+                          {embedForm.content && (
+                            <p className="text-sm text-[#dbdee1] mt-1">{embedForm.content}</p>
+                          )}
+                          <div
+                            className="mt-2 rounded-md bg-[#2b2d31] p-4 border-l-4 max-w-lg"
+                            style={{ borderLeftColor: embedForm.color }}
+                          >
+                            {embedForm.title && <h4 className="font-semibold text-white text-sm mb-1.5">{embedForm.title}</h4>}
+                            <p className="text-xs text-[#dbdee1] leading-relaxed whitespace-pre-wrap">{embedForm.description}</p>
+                            {embedForm.footer && <p className="text-[11px] text-[#949ba4] mt-3 pt-2 border-t border-white/[0.06]">{embedForm.footer}</p>}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'bot' && (
+                <div className="space-y-6">
+                  <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 flex items-start gap-3">
+                    <Lock className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+                    <p className="text-xs text-red-200/90 leading-relaxed">
+                      <strong>Segurança Crítica:</strong> Tokens do bot, Client Secret e credenciais de webhook <strong>nunca</strong> devem ser expostos no frontend. Configure-os exclusivamente em variáveis de ambiente no backend (<code className="font-mono bg-black/40 px-1 rounded">DISCORD_BOT_TOKEN</code>).
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center">
+                        <Bot className="w-6 h-6 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-white">NEXUS Bot#2026</p>
+                        <p className="text-xs text-emerald-400">● Conectado (Simulação)</p>
+                      </div>
+                    </div>
+                    <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
+                      <p className="text-xs text-zinc-400">Latência Gateway</p>
+                      <p className="text-2xl font-bold font-mono text-white mt-1">38 ms</p>
+                    </div>
+                    <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
+                      <p className="text-xs text-zinc-400">Uptime</p>
+                      <p className="text-2xl font-bold font-mono text-white mt-1">99.94%</p>
+                    </div>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
+                    <h3 className="font-semibold text-white mb-4">Módulos Ativos</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {[
+                        { key: 'automod', name: 'AutoMod', desc: 'Filtro automático de spam e links' },
+                        { key: 'tickets', name: 'Sistema de Tickets', desc: 'Abertura e fechamento via bot' },
+                        { key: 'welcome', name: 'Boas-vindas', desc: 'Mensagem e cargo automático' },
+                        { key: 'logs', name: 'Audit Logs', desc: 'Registro de eventos em tempo real' },
+                        { key: 'antiraid', name: 'Anti-Raid', desc: 'Bloqueio contra ataques de entrada' }
+                      ].map(mod => {
+                        const enabled = botModules[mod.key];
+                        return (
+                          <div key={mod.key} className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-center justify-between gap-3">
+                            <div>
+                              <p className="text-sm font-semibold text-white">{mod.name}</p>
+                              <p className="text-[11px] text-zinc-400">{mod.desc}</p>
+                            </div>
+                            <button
+                              onClick={() => {
+                                setBotModules(prev => ({ ...prev, [mod.key]: !enabled }));
+                                addToast(`Módulo ${mod.name} ${!enabled ? 'ativado' : 'desativado'}.`);
+                              }}
+                              className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${enabled ? 'bg-purple-600' : 'bg-zinc-700'}`}
+                            >
+                              <div className={`w-5 h-5 rounded-full bg-white transition-transform ${enabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'audit' && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {['all', 'Cargos', 'Canais', 'Punições', 'Mensagens', 'Configurações'].map(type => (
+                      <button
+                        key={type}
+                        onClick={() => setAuditFilterType(type)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border cursor-pointer ${
+                          auditFilterType === type
+                            ? 'bg-purple-600/25 border-purple-500/40 text-white'
+                            : 'bg-[#111114] border-white/[0.08] text-zinc-400'
+                        }`}
+                      >
+                        {type === 'all' ? 'Todos' : type}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {filteredAuditLogs.map(log => {
+                      const open = auditExpandedId === log.id;
+                      return (
+                        <div key={log.id} className="rounded-2xl bg-[#111114]/90 border border-white/[0.08] overflow-hidden">
+                          <button
+                            onClick={() => setAuditExpandedId(open ? null : log.id)}
+                            className="w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/[0.02]"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="font-mono text-xs text-zinc-500">{log.id}</span>
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/25">
+                                {log.type}
+                              </span>
+                              <p className="text-sm text-zinc-200 truncate"><strong className="text-white">{log.admin}</strong> — {log.action}</p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="text-xs text-zinc-500 hidden sm:inline">{log.time}</span>
+                              <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+                            </div>
+                          </button>
+                          {open && (
+                            <div className="px-4 pb-4">
+                              <pre className="p-3 rounded-xl bg-black/50 border border-white/[0.06] font-mono text-xs text-purple-200 overflow-x-auto">
+                                {JSON.stringify(log.diff, null, 2)}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'settings' && (
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                  <div className="space-y-1.5">
+                    {[
+                      { id: 'appearance', label: 'Aparência & Tema', icon: Sliders },
+                      { id: 'notifications', label: 'Notificações', icon: Bell },
+                      { id: 'integrations', label: 'Integrações OAuth2', icon: Webhook },
+                      { id: 'permissions', label: 'Permissões do Painel', icon: KeyRound }
+                    ].map(t => (
+                      <button
+                        key={t.id}
+                        onClick={() => setSettingsTab(t.id)}
+                        className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer ${
+                          settingsTab === t.id ? 'bg-purple-600/20 text-white border border-purple-500/30' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <t.icon className="w-4 h-4" />
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="lg:col-span-3 p-6 rounded-2xl bg-[#111114]/90 border border-white/[0.08] space-y-4">
+                    <h3 className="font-bold text-white">
+                      {settingsTab === 'appearance' ? 'Identidade Visual' :
+                       settingsTab === 'notifications' ? 'Alertas e Notificações' :
+                       settingsTab === 'integrations' ? 'Configuração OAuth2 & Webhook' :
+                       'Permissões de Acesso'}
+                    </h3>
+                    <p className="text-sm text-zinc-400">
+                      As configurações abaixo demonstram os pontos de integração para seu backend Node.js / API oficial do Discord.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                      <div>
+                        <label className="text-xs text-zinc-400 block mb-1">Endpoint OAuth2 Callback</label>
+                        <input
+                          readOnly
+                          value="https://api.seuservidor.com/auth/discord/callback"
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] font-mono text-xs text-zinc-300"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs text-zinc-400 block mb-1">Nome do Painel</label>
+                        <input
+                          defaultValue="NEXUS ADM"
+                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] text-sm text-white"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => addToast('Preferências salvas localmente.')}
+                      className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer"
+                    >
+                      Salvar Configurações
+                    </button>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+
+          {selectedMember && (
+            <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm">
+              <div className="w-full max-w-md h-full bg-[#111114] border-l border-white/[0.08] p-6 overflow-y-auto flex flex-col gap-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-white">Perfil do Membro</h3>
+                  <button onClick={() => setSelectedMember(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${selectedMember.color} flex items-center justify-center text-lg font-bold`}>
+                    {selectedMember.avatar}
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-lg text-white">{selectedMember.name}</h4>
+                    <p className="text-xs font-mono text-zinc-400">{selectedMember.id}</p>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-zinc-400 uppercase mb-2">Aplicar / Remover Cargos</p>
+                  <div className="flex flex-wrap gap-2">
+                    {roles.map(r => {
+                      const has = selectedMember.roles.includes(r.id);
+                      return (
+                        <button
+                          key={r.id}
+                          onClick={() => toggleMemberRole(selectedMember.id, r.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 cursor-pointer ${has ? 'bg-white/10 text-white' : 'bg-transparent text-zinc-500 border-white/[0.08]'}`}
+                          style={has ? { borderColor: r.color, color: r.color } : {}}
+                        >
+                          {has && <Check className="w-3 h-3" />}
+                          {r.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-zinc-400 uppercase mb-2">Histórico</p>
+                  {selectedMember.history.length === 0 ? (
+                    <p className="text-xs text-zinc-500">Nenhuma ocorrência registrada.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {selectedMember.history.map((h, i) => (
+                        <div key={i} className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-xs">
+                          <span className="font-semibold text-purple-300">{h.type}:</span> {h.text}
+                          <p className="text-zinc-500 mt-0.5">{h.date}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-            <form onSubmit={handleSendTicketReply} className="pt-3 border-t border-white/[0.08] flex gap-2">
-              <input
-                value={ticketReply}
-                onChange={e => setTicketReply(e.target.value)}
-                placeholder="Responder ao ticket..."
-                className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-              />
-              <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium cursor-pointer">
-                Enviar
-              </button>
-            </form>
+          )}
+
+          {selectedTicket && (
+            <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm">
+              <div className="w-full max-w-lg h-full bg-[#111114] border-l border-white/[0.08] p-6 flex flex-col">
+                <div className="flex items-start justify-between gap-2 pb-4 border-b border-white/[0.08]">
+                  <div>
+                    <span className="font-mono text-xs text-purple-400">{selectedTicket.id}</span>
+                    <h3 className="font-bold text-white">{selectedTicket.title}</h3>
+                  </div>
+                  <button onClick={() => setSelectedTicket(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
+                </div>
+                <div className="flex gap-2 my-3">
+                  {['Aberto', 'Em andamento', 'Encerrado'].map(st => (
+                    <button
+                      key={st}
+                      onClick={() => updateTicketStatus(selectedTicket.id, st)}
+                      className={`px-3 py-1 rounded-lg text-xs font-medium border cursor-pointer ${selectedTicket.status === st ? 'bg-purple-600/30 border-purple-500 text-white' : 'border-white/[0.08] text-zinc-400'}`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex-1 overflow-y-auto space-y-3 py-2">
+                  {selectedTicket.messages.map((m, i) => (
+                    <div key={i} className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+                      <div className="flex justify-between text-[11px] mb-1">
+                        <span className="font-semibold text-white">{m.sender}</span>
+                        <span className="text-zinc-500">{m.time}</span>
+                      </div>
+                      <p className="text-xs text-zinc-300">{m.text}</p>
+                    </div>
+                  ))}
+                </div>
+                <form onSubmit={handleSendTicketReply} className="pt-3 border-t border-white/[0.08] flex gap-2">
+                  <input
+                    value={ticketReply}
+                    onChange={e => setTicketReply(e.target.value)}
+                    placeholder="Responder ao ticket..."
+                    className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
+                  />
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium cursor-pointer">
+                    Enviar
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {roleModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+              <form onSubmit={handleSaveRole} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
+                <h3 className="font-bold text-white text-lg">{editingRole ? 'Editar Cargo' : 'Criar Novo Cargo'}</h3>
+                <div className="flex gap-3">
+                  <input name="name" required defaultValue={editingRole?.name || ''} placeholder="Nome do cargo" className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
+                  <input name="color" type="color" defaultValue={editingRole?.color || '#8b5cf6'} className="w-12 h-10 rounded-xl bg-transparent border border-white/[0.1]" />
+                </div>
+                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1">
+                  {ALL_PERMISSIONS.map(p => (
+                    <label key={p} className="flex items-center gap-2 text-[11px] font-mono text-zinc-300">
+                      <input type="checkbox" name={`perm_${p}`} defaultChecked={editingRole?.perms?.includes(p)} className="accent-purple-600" />
+                      {p}
+                    </label>
+                  ))}
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button type="button" onClick={() => setRoleModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white cursor-pointer">Cancelar</button>
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer">Salvar</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {channelModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+              <form onSubmit={handleSaveChannel} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
+                <h3 className="font-bold text-white text-lg">{editingChannel ? 'Editar Canal' : 'Criar Canal'}</h3>
+                <input name="name" required defaultValue={editingChannel?.name || ''} placeholder="Nome do canal" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
+                <select name="type" defaultValue={editingChannel?.type || 'text'} className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white">
+                  <option value="text">Canal de Texto</option>
+                  <option value="voice">Canal de Voz</option>
+                  <option value="announcement">Anúncios</option>
+                  <option value="support">Suporte</option>
+                  <option value="category">Categoria</option>
+                </select>
+                <input name="category" defaultValue={editingChannel?.category || 'COMUNIDADE'} placeholder="Categoria" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
+                <input name="topic" defaultValue={editingChannel?.topic || ''} placeholder="Descrição/Tópico" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setChannelModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 cursor-pointer">Cancelar</button>
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-semibold cursor-pointer">Salvar</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {newModModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+              <form onSubmit={handleCreateManualMod} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
+                <h3 className="font-bold text-white text-lg">Registrar Punição</h3>
+                <input name="target" required placeholder="Nome ou ID do usuário" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
+                <select name="type" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white">
+                  <option value="Advertência">Advertência</option>
+                  <option value="Timeout">Timeout</option>
+                  <option value="Expulsão">Expulsão</option>
+                  <option value="Banimento">Banimento</option>
+                </select>
+                <textarea name="reason" required rows={3} placeholder="Motivo da ação..." className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setNewModModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 cursor-pointer">Cancelar</button>
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold cursor-pointer">Aplicar</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {confirmAction && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+              <div className="w-full max-w-md bg-[#111114] border border-red-500/30 rounded-2xl p-6 space-y-4">
+                <div className="flex items-center gap-3 text-red-400">
+                  <AlertTriangle className="w-6 h-6" />
+                  <h3 className="font-bold text-white text-lg">Confirmar: {confirmAction.actionType}</h3>
+                </div>
+                <p className="text-sm text-zinc-300">
+                  Tem certeza que deseja executar <strong>{confirmAction.actionType}</strong> em{' '}
+                  <strong className="text-white">{confirmAction.target?.name || confirmAction.payload?.name}</strong>?
+                </p>
+                {confirmAction.target && (
+                  <input
+                    value={confirmReason}
+                    onChange={e => setConfirmReason(e.target.value)}
+                    placeholder="Informe o motivo administrativo..."
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
+                  />
+                )}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => { setConfirmAction(null); setConfirmReason(''); }} className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white cursor-pointer">
+                    Cancelar
+                  </button>
+                  <button onClick={executeConfirmAction} className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold cursor-pointer">
+                    Confirmar Ação
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="fixed bottom-4 right-4 z-[60] space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+            {toasts.map(t => (
+              <div
+                key={t.id}
+                className={`pointer-events-auto p-3.5 rounded-xl border backdrop-blur-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium ${
+                  t.type === 'warning' ? 'bg-amber-950/90 border-amber-500/40 text-amber-200' :
+                  t.type === 'info' ? 'bg-[#18181b]/95 border-purple-500/40 text-purple-200' :
+                  'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+                }`}
+              >
+                {t.type === 'warning' ? <AlertTriangle className="w-4 h-4 shrink-0" /> : t.type === 'info' ? <Info className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
+                <span>{t.message}</span>
+              </div>
+            ))}
           </div>
         </div>
-      )}
+      );
+    }
 
-      {roleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <form onSubmit={handleSaveRole} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
-            <h3 className="font-bold text-white text-lg">{editingRole ? 'Editar Cargo' : 'Criar Novo Cargo'}</h3>
-            <div className="flex gap-3">
-              <input name="name" required defaultValue={editingRole?.name || ''} placeholder="Nome do cargo" className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-              <input name="color" type="color" defaultValue={editingRole?.color || '#8b5cf6'} className="w-12 h-10 rounded-xl bg-transparent border border-white/[0.1]" />
-            </div>
-            <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1">
-              {ALL_PERMISSIONS.map(p => (
-                <label key={p} className="flex items-center gap-2 text-[11px] font-mono text-zinc-300">
-                  <input type="checkbox" name={`perm_${p}`} defaultChecked={editingRole?.perms?.includes(p)} className="accent-purple-600" />
-                  {p}
-                </label>
-              ))}
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setRoleModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white cursor-pointer">Cancelar</button>
-              <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer">Salvar</button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {channelModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <form onSubmit={handleSaveChannel} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
-            <h3 className="font-bold text-white text-lg">{editingChannel ? 'Editar Canal' : 'Criar Canal'}</h3>
-            <input name="name" required defaultValue={editingChannel?.name || ''} placeholder="Nome do canal" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-            <select name="type" defaultValue={editingChannel?.type || 'text'} className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white">
-              <option value="text">Canal de Texto</option>
-              <option value="voice">Canal de Voz</option>
-              <option value="announcement">Anúncios</option>
-              <option value="support">Suporte</option>
-              <option value="category">Categoria</option>
-            </select>
-            <input name="category" defaultValue={editingChannel?.category || 'COMUNIDADE'} placeholder="Categoria" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-            <input name="topic" defaultValue={editingChannel?.topic || ''} placeholder="Descrição/Tópico" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setChannelModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 cursor-pointer">Cancelar</button>
-              <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-semibold cursor-pointer">Salvar</button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {newModModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <form onSubmit={handleCreateManualMod} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
-            <h3 className="font-bold text-white text-lg">Registrar Punição</h3>
-            <input name="target" required placeholder="Nome ou ID do usuário" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-            <select name="type" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white">
-              <option value="Advertência">Advertência</option>
-              <option value="Timeout">Timeout</option>
-              <option value="Expulsão">Expulsão</option>
-              <option value="Banimento">Banimento</option>
-            </select>
-            <textarea name="reason" required rows={3} placeholder="Motivo da ação..." className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setNewModModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 cursor-pointer">Cancelar</button>
-              <button type="submit" className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold cursor-pointer">Aplicar</button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {confirmAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-[#111114] border border-red-500/30 rounded-2xl p-6 space-y-4">
-            <div className="flex items-center gap-3 text-red-400">
-              <AlertTriangle className="w-6 h-6" />
-              <h3 className="font-bold text-white text-lg">Confirmar: {confirmAction.actionType}</h3>
-            </div>
-            <p className="text-sm text-zinc-300">
-              Tem certeza que deseja executar <strong>{confirmAction.actionType}</strong> em{' '}
-              <strong className="text-white">{confirmAction.target?.name || confirmAction.payload?.name}</strong>?
-            </p>
-            {confirmAction.target && (
-              <input
-                value={confirmReason}
-                onChange={e => setConfirmReason(e.target.value)}
-                placeholder="Informe o motivo administrativo..."
-                className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-              />
-            )}
-            <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => { setConfirmAction(null); setConfirmReason(''); }} className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white cursor-pointer">
-                Cancelar
-              </button>
-              <button onClick={executeConfirmAction} className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold cursor-pointer">
-                Confirmar Ação
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="fixed bottom-4 right-4 z-[60] space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
-        {toasts.map(t => (
-          <div
-            key={t.id}
-            className={`pointer-events-auto p-3.5 rounded-xl border backdrop-blur-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium ${
-              t.type === 'warning' ? 'bg-amber-950/90 border-amber-500/40 text-amber-200' :
-              t.type === 'info' ? 'bg-[#18181b]/95 border-purple-500/40 text-purple-200' :
-              'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
-            }`}
-          >
-            {t.type === 'warning' ? <AlertTriangle className="w-4 h-4 shrink-0" /> : t.type === 'info' ? <Info className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
-            <span>{t.message}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
