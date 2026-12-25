@@ -1,1643 +1,1124 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS ADM — Painel Administrativo Discord</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    html, body { background-color: #09090b; color: #f4f4f5; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #09090b; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
-  </style>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://bjhsoaumabilmwfmvkxz.supabase.co wss://bjhsoaumabilmwfmvkxz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>NEXUS ADM — Painel Administrativo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07070a;--s1:#0e0e12;--s2:#15151b;--s3:#1d1d25;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--tx:#f4f4f5;--mu:#a1a1aa;--dim:#71717a;--vi:#8b5cf6;--dc:#5865f2;--r:18px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:dark}
+html,body{min-height:100%;background:var(--bg);color:var(--tx);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.framed #app{display:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--vi);outline-offset:2px}
+#app{position:relative;z-index:1}
+.hidden{display:none!important}
+.mono{font-family:var(--mono)}
+.muted{color:var(--mu)}
+.dim{color:var(--dim)}
+.xs{font-size:11px}
+.small{font-size:12.5px}
+.strong{font-weight:700}
+.xl{font-size:17px;font-weight:800}
+.min0{min-width:0}
+.grow{flex:1;min-width:0}
+.wrap{flex-wrap:wrap}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row-gap{display:flex;align-items:center;gap:10px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:16px}
+.stack-sm{display:flex;flex-direction:column;gap:10px}
+.pad-l{padding-left:4px}
+.danger-text{color:#fca5a5!important}
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ambient::before,.ambient::after{content:"";position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 28s ease-in-out infinite alternate}
+.ambient::before{top:-28vmax;left:-12vmax;background:radial-gradient(circle,rgba(139,92,246,.4),transparent 66%)}
+.ambient::after{bottom:-28vmax;right:-12vmax;background:radial-gradient(circle,rgba(239,68,68,.25),transparent 66%);animation-delay:-14s}
+@keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.card{background:linear-gradient(180deg,rgba(24,24,30,.74),rgba(14,14,18,.88));border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.35);min-width:0}
+.card-title{font-size:15px;font-weight:700;margin-bottom:14px}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.empty{color:var(--dim);text-align:center;padding:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;transition:transform .15s,filter .15s,background .15s;white-space:nowrap;min-height:40px}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none;transform:none}
+.btn-primary{background:linear-gradient(90deg,#ef4444,#8b5cf6);color:#fff;box-shadow:0 10px 28px rgba(139,92,246,.3)}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-discord{background:var(--dc);color:#fff;box-shadow:0 10px 28px rgba(88,101,242,.35)}
+.btn-ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);color:#e4e4e7}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-sm{padding:6px 10px;font-size:12px;min-height:32px;border-radius:9px}
+.btn-block{width:100%}
+.icon-btn{width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#d4d4d8;transition:background .15s,color .15s;flex-shrink:0}
+.icon-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.icon-btn.danger:hover{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.35)}
+.icon-btn.menu-only{display:none}
+.input,.select,.textarea{width:100%;padding:11px 13px;border-radius:12px;background:rgba(0,0,0,.42);border:1px solid var(--line2);color:#fff;font-size:13.5px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input:focus,.select:focus,.textarea:focus{border-color:rgba(139,92,246,.75);box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.textarea{min-height:96px;resize:vertical;line-height:1.5}
+.select-auto{width:auto;min-width:190px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.label{font-size:12px;color:var(--mu);font-weight:500}
+.color-in{width:46px;height:42px;border-radius:12px;border:1px solid var(--line2);background:transparent;padding:4px;cursor:pointer;flex-shrink:0}
+.err-text{color:#fca5a5;font-size:12.5px;min-height:16px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.toolbar-l{display:flex;gap:10px;flex-wrap:wrap;flex:1;min-width:0}
+.search{position:relative;flex:1;min-width:220px}
+.search.wide{min-width:280px}
+.search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none;display:flex}
+.search .input{padding-left:40px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:8px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+.tag.xs{font-size:10px;padding:2px 7px}
+.tag.violet{color:#c4b5fd}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--mono);border:1px solid}
+.pill-ok{color:#34d399;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.3)}
+.pill-bad{color:#fca5a5;background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3)}
+.dot{width:7px;height:7px;border-radius:999px;background:currentColor;display:inline-block;flex-shrink:0}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill-btn{padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--s2);color:var(--mu);transition:background .15s,color .15s}
+.pill-btn.active{background:rgba(139,92,246,.22);border-color:rgba(139,92,246,.5);color:#fff}
+.toggle{width:46px;height:26px;border-radius:999px;background:#3f3f46;padding:3px;transition:background .2s;position:relative;flex-shrink:0}
+.toggle.on{background:linear-gradient(90deg,#ef4444,#8b5cf6)}
+.knob{display:block;width:20px;height:20px;border-radius:999px;background:#fff;transition:transform .2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.toggle.on .knob{transform:translateX(20px)}
+.avatar{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.avatar.sm{width:40px;height:40px}
+.avatar.xl{width:58px;height:58px;border-radius:18px;font-size:19px}
+.avatar-round{border-radius:999px}
+.av-wrap{position:relative;display:inline-flex;flex-shrink:0}
+.status-dot{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:999px;border:2px solid var(--s1)}
+.st-online{background:#10b981}
+.st-idle{background:#fbbf24}
+.st-dnd{background:#ef4444}
+.st-offline{background:#71717a}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who-name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who-sub{font-size:10.5px;color:#34d399}
+.badge{display:inline-flex;border-radius:999px;overflow:hidden;border:2px solid rgba(239,68,68,.85);box-shadow:0 0 18px rgba(239,68,68,.4);background:#000;flex-shrink:0}
+.badge img{width:100%;height:100%;object-fit:cover;display:block}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-name{font-size:14px;font-weight:800;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-sub{font-size:11px;color:var(--dim);font-family:var(--mono)}
+.notice{padding:12px 14px;border-radius:12px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);font-size:12.5px;color:#e4e4e7;display:flex;flex-direction:column;gap:8px}
+.notice.err{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.32)}
+.uid{font-family:var(--mono);font-size:11.5px;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:8px;word-break:break-all;user-select:all;display:block}
+.alert{padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-size:12.5px}
+.alert-row{display:flex;gap:12px;align-items:flex-start}
+.alert-red{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.28);color:#fecaca}
+.alert-amber{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.28);color:#fde68a}
+.alert-violet{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.28);color:#ddd6fe}
+.alert-emerald{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.28);color:#a7f3d0}
+.banner-err{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:rgba(127,29,29,.5);border-bottom:1px solid rgba(239,68,68,.35);color:#fecaca;font-size:12.5px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.foot-note{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11.5px;color:var(--dim)}
+.boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;z-index:1;padding:20px;text-align:center}
+.spinner{width:36px;height:36px;border-radius:999px;border:3px solid rgba(255,255,255,.12);border-top-color:#8b5cf6;animation:spin .8s linear infinite}
+.skel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 37%,rgba(255,255,255,.04) 63%);background-size:400% 100%;animation:shimmer 1.4s ease infinite}
+.skel.tall{height:240px;grid-column:span 2}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;position:relative;z-index:1}
+.login-card{width:100%;max-width:440px;background:rgba(14,14,18,.88);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:26px;padding:30px;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 90px rgba(0,0,0,.7);animation:rise .5s ease both}
+.login-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.login-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.login-emblem{width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ef4444,#8b5cf6,#6366f1);box-shadow:0 0 34px rgba(139,92,246,.45);margin-bottom:8px;color:#fff}
+.login-title{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.grad{background:linear-gradient(90deg,#f87171,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-sub{font-size:13.5px;color:var(--mu);line-height:1.55}
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;flex-shrink:0;background:rgba(14,14,18,.92);backdrop-filter:blur(20px);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40;transition:transform .25s ease}
+.sb-head{padding:18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sb-nav{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px}
+.sb-foot{padding:12px;border-top:1px solid var(--line)}
+.nav-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:500;color:var(--mu);border:1px solid transparent;transition:background .15s,color .15s;text-align:left}
+.nav-btn:hover{color:#fff;background:rgba(255,255,255,.04)}
+.nav-btn.active{color:#fff;background:linear-gradient(90deg,rgba(139,92,246,.24),rgba(239,68,68,.1));border-color:rgba(139,92,246,.35);box-shadow:inset 0 0 16px rgba(139,92,246,.14)}
+.nav-l{display:flex;align-items:center;gap:10px;min-width:0}
+.nav-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.user-box{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{position:sticky;top:0;z-index:30;height:64px;background:rgba(7,7,10,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tb-l{display:flex;align-items:center;gap:12px;min-width:0}
+.tb-title{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-r{display:flex;align-items:center;gap:10px}
+.content{padding:24px;max-width:1440px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.scrim{display:none}
+.bottom-nav{display:none}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid-dash{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.settings-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
+.settings-nav{display:flex;flex-direction:column;gap:6px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(24,24,30,.92),rgba(20,20,26,.92) 55%,rgba(38,20,56,.8));box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.hero-l{display:flex;align-items:center;gap:14px;min-width:0}
+.hero-mark{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:linear-gradient(135deg,#ef4444,#8b5cf6,#6366f1);box-shadow:0 0 26px rgba(139,92,246,.35);flex-shrink:0}
+.hero-t{font-size:20px;font-weight:800}
+.stat{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent,var(--vi))}
+.stat-label{font-size:12px;color:var(--mu);font-weight:500}
+.stat-val{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.02em}
+.stat-sub{font-size:11px;color:var(--dim);margin-top:4px}
+.stat-ico{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#e4e4e7;flex-shrink:0}
+.chart{height:200px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:8px}
+.chart.sm{height:170px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.bar-track{width:100%;max-width:46px;flex:1;background:rgba(255,255,255,.04);border-radius:12px 12px 0 0;display:flex;align-items:flex-end;overflow:hidden}
+.bar-fill{width:100%;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#c4b5fd,#7c3aed 60%,rgba(239,68,68,.85));box-shadow:0 0 18px rgba(139,92,246,.3);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.bar-v{font-size:10.5px;font-family:var(--mono);color:var(--mu)}
+.bar-l{font-size:11.5px;color:var(--mu);white-space:nowrap}
+.feed{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.feed:last-child{border-bottom:0}
+.feed-t{font-size:12.5px;flex:1;min-width:0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:rgba(14,14,18,.88)}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{padding:13px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);border-bottom:1px solid var(--line);font-weight:600}
+td{padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+.right{text-align:right}
+.empty-cell{text-align:center;color:var(--dim);padding:28px}
+.more{display:flex;justify-content:center}
+.role-card{display:flex;flex-direction:column;gap:14px}
+.role-dot{width:14px;height:14px;border-radius:999px;flex-shrink:0}
+.chan-group{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.chan-cat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);margin-bottom:4px;flex-wrap:wrap}
+.cat-name{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c4b5fd}
+.chan-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(14,14,18,.88);margin-left:12px;flex-wrap:wrap;transition:border-color .15s}
+.chan-row:hover{border-color:rgba(139,92,246,.35)}
+.chan-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.chan-ico{color:var(--mu);display:flex}
+.chan-side{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mod-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.reason{color:#d4d4d8;margin-top:6px}
+.mod-meta{text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.ticket-card{display:flex;flex-direction:column;gap:12px;cursor:pointer;text-align:left;transition:transform .15s,border-color .15s}
+.ticket-card:hover{transform:translateY(-2px);border-color:rgba(139,92,246,.4)}
+.top-line{padding-top:10px;border-top:1px solid var(--line)}
+.st-txt{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+.st-open{color:#34d399}
+.st-prog{color:#fbbf24}
+.st-closed{color:var(--dim)}
+.audit-item{border-radius:14px;border:1px solid var(--line);background:var(--s1);overflow:hidden}
+.audit-head{width:100%;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.audit-head:hover{background:rgba(255,255,255,.02)}
+.audit-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.audit-body{padding:0 16px 14px}
+.audit-body pre{background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--mono);font-size:11.5px;color:#ddd6fe;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.mod{padding:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 14px;align-items:center;font-size:13px}
+.preview{background:#313338;border:1px solid var(--line);border-radius:18px;padding:18px;position:sticky;top:84px}
+.dc-head{display:flex;justify-content:space-between;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12px;color:#d4d4d8;gap:10px}
+.dc-msg{display:flex;gap:12px;align-items:flex-start}
+.dc-body{flex:1;min-width:0}
+.dc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.dc-meta strong{font-size:14px}
+.bot-tag{background:#5865f2;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:4px}
+.dc-text{font-size:13.5px;color:#dbdee1;margin-bottom:8px;line-height:1.5;word-break:break-word}
+.dc-embed{background:#2b2d31;border-left:4px solid #8b5cf6;border-radius:6px;padding:14px 16px;max-width:560px}
+.dc-title{font-weight:700;font-size:14px;color:#fff;margin-bottom:6px;word-break:break-word}
+.dc-desc{font-size:12.5px;color:#dbdee1;line-height:1.55;word-break:break-word}
+.dc-desc code,.dc-text code{background:rgba(0,0,0,.35);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11.5px}
+.dc-foot{font-size:11px;color:#949ba4;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .2s ease both}
+.backdrop.end{justify-content:flex-end;padding:0}
+.modal{width:100%;max-width:480px;background:var(--s1);border:1px solid var(--line2);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 30px 90px rgba(0,0,0,.8);max-height:92vh;overflow-y:auto;animation:rise .25s ease both}
+.modal-danger{border-color:rgba(239,68,68,.4)}
+.modal-title{font-size:17px;font-weight:700}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:4px;flex-wrap:wrap}
+.perm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:220px;overflow-y:auto;padding:4px}
+.perm{display:flex;align-items:center;gap:8px;font-size:11.5px;font-family:var(--mono);color:#d4d4d8;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.02)}
+.drawer{width:100%;max-width:460px;height:100vh;height:100dvh;background:var(--s1);border-left:1px solid var(--line2);padding:24px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;animation:slide .3s cubic-bezier(.2,.8,.2,1) both}
+.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.drawer-t{font-size:16px;font-weight:700;margin-top:2px}
+.profile{display:flex;align-items:center;gap:14px}
+.chip-btn{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--dim);display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.chip-btn.on{color:#fff}
+.hist{padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.chat{flex:1;min-height:160px;max-height:45vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.bubble{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.bubble.staff{border-color:rgba(139,92,246,.4);background:rgba(139,92,246,.08)}
+.bubble-body{font-size:13px;color:#e4e4e7;white-space:pre-wrap;word-break:break-word}
+.reply{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.reply .input{flex:1;min-width:0}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px;max-width:360px;width:calc(100% - 32px);pointer-events:none}
+.toast{pointer-events:auto;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(24,24,30,.96);backdrop-filter:blur(12px);font-size:12.5px;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:rise .3s ease both}
+.toast-ok{border-color:rgba(16,185,129,.4);color:#a7f3d0;background:rgba(6,78,59,.94)}
+.toast-warn{border-color:rgba(245,158,11,.45);color:#fde68a;background:rgba(69,26,3,.94)}
+.toast-info{border-color:rgba(139,92,246,.4);color:#ddd6fe;background:rgba(30,20,48,.95)}
+body.busy::after{content:"";position:fixed;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,#ef4444,#8b5cf6,#6366f1);background-size:200% 100%;animation:shimmer 1s linear infinite;z-index:90}
+@media (max-width:1100px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-dash{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+.sidebar{position:fixed;left:0;top:0;transform:translateX(-102%);width:min(84vw,290px)}
+.sidebar.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:35;display:none}
+.scrim.open{display:block}
+.icon-btn.menu-only{display:inline-flex}
+.settings-grid,.grid-2,.split{grid-template-columns:minmax(0,1fr)}
+.content{padding:16px 14px 96px}
+.bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:fixed;left:0;right:0;bottom:0;z-index:38;background:rgba(14,14,18,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bn{min-height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--mu)}
+.bn.active{color:#fff;background:rgba(139,92,246,.2)}
+.btn,.icon-btn,.pill-btn,.input,.select{min-height:44px}
+.drawer{max-width:100%;height:100dvh;padding:18px}
+.preview{position:static}
+.sb-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@media (max-width:600px){
+.grid-4,.grid-3{grid-template-columns:minmax(0,1fr)}
+.chan-row{margin-left:0}
+.topbar{padding:0 12px}
+.tb-r .pill{display:none}
+.toasts{bottom:86px;right:12px;width:calc(100% - 24px)}
+.login-card{padding:22px}
+.perm-grid{grid-template-columns:minmax(0,1fr)}
+.stat-val{font-size:22px}
+.mod-meta{align-items:flex-start;text-align:left}
+}
+</style>
 </head>
-<body class="bg-[#09090b] text-zinc-100 antialiased">
-  <div id="root"></div>
-
-  <script type="text/babel">
-    const { useState, useMemo, useEffect } = React;
-
-    const SvgIcon = ({ className = 'w-5 h-5', children }) => (
-      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        {children}
-      </svg>
-    );
-
-    const LayoutDashboard = (p) => <SvgIcon {...p}><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></SvgIcon>;
-    const Users = (p) => <SvgIcon {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></SvgIcon>;
-    const Shield = (p) => <SvgIcon {...p}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></SvgIcon>;
-    const Hash = (p) => <SvgIcon {...p}><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></SvgIcon>;
-    const Gavel = (p) => <SvgIcon {...p}><path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></SvgIcon>;
-    const Ticket = (p) => <SvgIcon {...p}><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></SvgIcon>;
-    const Megaphone = (p) => <SvgIcon {...p}><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></SvgIcon>;
-    const Bot = (p) => <SvgIcon {...p}><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></SvgIcon>;
-    const ScrollText = (p) => <SvgIcon {...p}><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></SvgIcon>;
-    const Settings = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></SvgIcon>;
-    const Search = (p) => <SvgIcon {...p}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></SvgIcon>;
-    const Plus = (p) => <SvgIcon {...p}><path d="M5 12h14"/><path d="M12 5v14"/></SvgIcon>;
-    const Trash2 = (p) => <SvgIcon {...p}><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></SvgIcon>;
-    const Edit3 = (p) => <SvgIcon {...p}><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></SvgIcon>;
-    const CheckCircle2 = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></SvgIcon>;
-    const AlertTriangle = (p) => <SvgIcon {...p}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></SvgIcon>;
-    const Menu = (p) => <SvgIcon {...p}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></SvgIcon>;
-    const X = (p) => <SvgIcon {...p}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></SvgIcon>;
-    const LogOut = (p) => <SvgIcon {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></SvgIcon>;
-    const ChevronDown = (p) => <SvgIcon {...p}><path d="m6 9 6 6 6-6"/></SvgIcon>;
-    const Volume2 = (p) => <SvgIcon {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></SvgIcon>;
-    const FolderOpen = (p) => <SvgIcon {...p}><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></SvgIcon>;
-    const Radio = (p) => <SvgIcon {...p}><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></SvgIcon>;
-    const LifeBuoy = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></SvgIcon>;
-    const Clock = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></SvgIcon>;
-    const Ban = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></SvgIcon>;
-    const UserMinus = (p) => <SvgIcon {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></SvgIcon>;
-    const ShieldAlert = (p) => <SvgIcon {...p}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></SvgIcon>;
-    const Send = (p) => <SvgIcon {...p}><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></SvgIcon>;
-    const RefreshCw = (p) => <SvgIcon {...p}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></SvgIcon>;
-    const Lock = (p) => <SvgIcon {...p}><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></SvgIcon>;
-    const Sliders = (p) => <SvgIcon {...p}><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></SvgIcon>;
-    const Bell = (p) => <SvgIcon {...p}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></SvgIcon>;
-    const Webhook = (p) => <SvgIcon {...p}><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></SvgIcon>;
-    const KeyRound = (p) => <SvgIcon {...p}><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></SvgIcon>;
-    const Activity = (p) => <SvgIcon {...p}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></SvgIcon>;
-    const ArrowUpRight = (p) => <SvgIcon {...p}><path d="M7 7h10v10"/><path d="M7 17 17 7"/></SvgIcon>;
-    const Info = (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></SvgIcon>;
-    const Sparkles = (p) => <SvgIcon {...p}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></SvgIcon>;
-    const Check = (p) => <SvgIcon {...p}><path d="M20 6 9 17l-5-5"/></SvgIcon>;
-
-    const DiscordLogo = ({ className = 'w-6 h-6' }) => (
-      <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-      </svg>
-    );
-
-    const INITIAL_ROLES = [
-      { id: 'r1', name: 'Fundador', color: '#ef4444', members: 2, position: 6, perms: ['ADMINISTRATOR', 'MANAGE_GUILD', 'BAN_MEMBERS', 'KICK_MEMBERS', 'MANAGE_ROLES', 'MANAGE_CHANNELS'] },
-      { id: 'r2', name: 'Diretor ADM', color: '#8b5cf6', members: 4, position: 5, perms: ['MANAGE_GUILD', 'BAN_MEMBERS', 'KICK_MEMBERS', 'MANAGE_ROLES', 'MANAGE_CHANNELS'] },
-      { id: 'r3', name: 'Moderador Sênior', color: '#f43f5e', members: 9, position: 4, perms: ['BAN_MEMBERS', 'KICK_MEMBERS', 'MODERATE_MEMBERS', 'MANAGE_MESSAGES'] },
-      { id: 'r4', name: 'Suporte / Ticket', color: '#a855f7', members: 14, position: 3, perms: ['MANAGE_MESSAGES', 'MANAGE_THREADS', 'MODERATE_MEMBERS'] },
-      { id: 'r5', name: 'VIP Nitro', color: '#ec4899', members: 86, position: 2, perms: ['SEND_MESSAGES', 'ATTACH_FILES', 'EMBED_LINKS'] },
-      { id: 'r6', name: 'Membro', color: '#71717a', members: 4820, position: 1, perms: ['SEND_MESSAGES', 'READ_MESSAGE_HISTORY'] }
-    ];
-
-    const INITIAL_MEMBERS = [
-      { id: '918273645501928374', name: 'Kaelen.dev', tag: '@kaelen_dev', status: 'online', roles: ['r1', 'r5'], joinedAt: '12 Jan 2024', avatar: 'KD', color: 'from-red-500 to-purple-600', history: [{ type: 'Cargo', text: 'Promovido a Fundador', date: '12 Jan 2024' }] },
-      { id: '827364519203847561', name: 'Nyra Silva', tag: '@nyra.adm', status: 'online', roles: ['r2'], joinedAt: '03 Mar 2024', avatar: 'NS', color: 'from-purple-500 to-indigo-600', history: [{ type: 'Cargo', text: 'Adicionado cargo Diretor ADM', date: '10 Abr 2024' }] },
-      { id: '736451928374655412', name: 'Rafael Costa', tag: '@rafael_gg', status: 'idle', roles: ['r3', 'r5'], joinedAt: '19 Mai 2024', avatar: 'RC', color: 'from-rose-500 to-red-600', history: [{ type: 'Aviso', text: 'Advertência leve por caps lock', date: '02 Nov 2025' }] },
-      { id: '645192837465091823', name: 'Lucas Mendes', tag: '@lucasm', status: 'dnd', roles: ['r4'], joinedAt: '27 Jul 2024', avatar: 'LM', color: 'from-fuchsia-500 to-purple-600', history: [] },
-      { id: '554192837465908172', name: 'VexPhantom', tag: '@vex_ph', status: 'offline', roles: ['r6'], joinedAt: '08 Out 2025', avatar: 'VP', color: 'from-zinc-600 to-zinc-800', history: [{ type: 'Timeout', text: 'Timeout de 30m por spam', date: '18 Dez 2026' }] },
-      { id: '443192837465112233', name: 'Bianca Rocha', tag: '@bianca_r', status: 'online', roles: ['r5', 'r6'], joinedAt: '15 Nov 2025', avatar: 'BR', color: 'from-pink-500 to-rose-600', history: [] },
-      { id: '332192837465445566', name: 'ZeroLatency', tag: '@zero_lat', status: 'online', roles: ['r6'], joinedAt: '21 Dez 2026', avatar: 'ZL', color: 'from-zinc-500 to-neutral-700', history: [] }
-    ];
-
-    const INITIAL_CHANNELS = [
-      { id: 'c1', name: 'INFORMAÇÕES', type: 'category', topic: 'Categoria principal de avisos e regras', members: 4820 },
-      { id: 'c2', name: 'anuncios-oficiais', type: 'announcement', category: 'INFORMAÇÕES', topic: 'Comunicados oficiais da administração', members: 4820 },
-      { id: 'c3', name: 'regras-do-servidor', type: 'text', category: 'INFORMAÇÕES', topic: 'Leia antes de interagir no servidor', members: 4820 },
-      { id: 'c4', name: 'COMUNIDADE', type: 'category', topic: 'Espaço aberto para membros', members: 4820 },
-      { id: 'c5', name: 'chat-geral', type: 'text', category: 'COMUNIDADE', topic: 'Conversas gerais da comunidade', members: 4820 },
-      { id: 'c6', name: 'suporte-rapido', type: 'support', category: 'COMUNIDADE', topic: 'Tire dúvidas rápidas ou abra um ticket', members: 1420 },
-      { id: 'c7', name: 'Call Geral 01', type: 'voice', category: 'COMUNIDADE', topic: 'Sala de voz principal', members: 18 },
-      { id: 'c8', name: 'Sala da Staff', type: 'voice', category: 'ADMINISTRAÇÃO', topic: 'Reuniões internas', members: 4 }
-    ];
-
-    const INITIAL_MOD_LOGS = [
-      { id: 'MOD-4091', type: 'Banimento', target: 'DarkSpammer#0012', targetId: '102938475610293847', mod: 'Kaelen.dev', reason: 'Divulgação de links maliciosos em massa', date: '23 Dez 2026 • 19:42', status: 'Ativo' },
-      { id: 'MOD-4090', type: 'Timeout', target: 'VexPhantom', targetId: '554192837465908172', mod: 'Rafael Costa', reason: 'Flood contínuo no #chat-geral (30 min)', date: '23 Dez 2026 • 17:15', status: 'Expirado' },
-      { id: 'MOD-4089', type: 'Advertência', target: 'NightWolf', targetId: '998877665544332211', mod: 'Nyra Silva', reason: 'Linguagem imprópria em canal público', date: '22 Dez 2026 • 22:08', status: 'Registrado' },
-      { id: 'MOD-4088', type: 'Expulsão', target: 'BotRaid_88', targetId: '445566778899001122', mod: 'AutoMod Bot', reason: 'Tentativa de entrada simultânea suspeita', date: '21 Dez 2026 • 14:30', status: 'Concluído' }
-    ];
-
-    const INITIAL_TICKETS = [
-      {
-        id: 'TKT-104',
-        title: 'Problema com cargo VIP após pagamento',
-        user: 'Bianca Rocha',
-        category: 'Financeiro',
-        priority: 'Urgente',
-        status: 'Aberto',
-        staff: 'Não atribuído',
-        createdAt: 'Há 12 min',
-        messages: [
-          { sender: 'Bianca Rocha', time: '21:30', text: 'Olá! Realizei a renovação do VIP Nitro mas o cargo ainda não sincronizou.' },
-          { sender: 'NEXUS Bot', time: '21:30', text: 'Seu ticket foi registrado. Um membro da equipe de suporte responderá em breve.' }
-        ]
-      },
-      {
-        id: 'TKT-103',
-        title: 'Denúncia de usuário em call de voz',
-        user: 'ZeroLatency',
-        category: 'Denúncia',
-        priority: 'Alta',
-        status: 'Em andamento',
-        staff: 'Lucas Mendes',
-        createdAt: 'Há 45 min',
-        messages: [
-          { sender: 'ZeroLatency', time: '20:55', text: 'O usuário VexPhantom estava usando soundboard alto na Call Geral 01.' },
-          { sender: 'Lucas Mendes', time: '21:02', text: 'Estou analisando o registro de voz e aplicando as medidas cabíveis.' }
-        ]
-      },
-      {
-        id: 'TKT-102',
-        title: 'Solicitação de parceria com comunidade',
-        user: 'Rafael Costa',
-        category: 'Parceria',
-        priority: 'Média',
-        status: 'Encerrado',
-        staff: 'Nyra Silva',
-        createdAt: 'Ontem',
-        messages: [
-          { sender: 'Rafael Costa', time: '14:10', text: 'Gostaria de propor uma parceria entre nossos servidores.' },
-          { sender: 'Nyra Silva', time: '15:00', text: 'Parceria aprovada! Encerrando atendimento.' }
-        ]
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<div id="app"></div>
+<div id="overlay-root"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+const CFG={url:'https://bjhsoaumabilmwfmvkxz.supabase.co',key:'sb_publishable_Xu3S8-vJ5Ov4x0UL3JrvUg_UAnSiU6K',page:1000,idleMs:30*60*1000,refreshMs:60*1000,prefsKey:'nexus_adm_prefs_v4'};
+const RAW=Symbol('raw');
+const raw=s=>({[RAW]:String(s)});
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>{if(v==null||v===false)return '';if(Array.isArray(v))return v.map(fmt).join('');if(typeof v==='object'&&v[RAW]!==undefined)return v[RAW];return esc(v);};
+const html=(s,...v)=>raw(s.reduce((a,x,i)=>a+x+(i<v.length?fmt(v[i]):''),''));
+const $=id=>document.getElementById(id);
+const clamp=(v,n)=>String(v==null?'':v).trim().slice(0,n);
+const HEX=/^#[0-9a-fA-F]{6}$/;
+const hexOr=(c,f)=>HEX.test(String(c==null?'':c))?String(c).toLowerCase():f;
+const initials=n=>{const p=String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).filter(Boolean);return ((p[0]||'?').charAt(0)+(p[1]?p[1].charAt(0):'')).toUpperCase();};
+const GRADS=['linear-gradient(135deg,#ef4444,#8b5cf6)','linear-gradient(135deg,#8b5cf6,#4f46e5)','linear-gradient(135deg,#f43f5e,#dc2626)','linear-gradient(135deg,#d946ef,#7c3aed)','linear-gradient(135deg,#ec4899,#e11d48)','linear-gradient(135deg,#0ea5e9,#6366f1)','linear-gradient(135deg,#10b981,#0d9488)','linear-gradient(135deg,#f59e0b,#ef4444)'];
+const gradFor=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return GRADS[h%GRADS.length];};
+const roleStyle=c=>'color:'+c+';border-color:'+c+'55;background:'+c+'1a';
+const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+const fDate=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+const fDT=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const rtf=new Intl.RelativeTimeFormat('pt-BR',{numeric:'auto'});
+const dDate=v=>{const t=v?new Date(v).getTime():NaN;return Number.isNaN(t)?'—':fDate.format(t);};
+const dDT=v=>{const t=v?new Date(v).getTime():NaN;return Number.isNaN(t)?'—':fDT.format(t);};
+const dRel=v=>{const t=v?new Date(v).getTime():NaN;if(Number.isNaN(t))return '—';const diff=(t-Date.now())/1000,a=Math.abs(diff);const units=[[31536000,'year'],[2592000,'month'],[86400,'day'],[3600,'hour'],[60,'minute']];for(const [s,u] of units)if(a>=s)return rtf.format(Math.round(diff/s),u);return rtf.format(Math.round(diff),'second');};
+const lastDays=n=>{const out=[];for(let i=n-1;i>=0;i--){const key=new Date(Date.now()-i*86400000).toISOString().slice(0,10);out.push({key,label:new Date(key+'T12:00:00Z').toLocaleDateString('pt-BR',{weekday:'short',timeZone:'UTC'})});}return out;};
+const byPos=(a,b)=>a.position-b.position;
+const errMsg=e=>(e&&e.message)?String(e.message):'Erro inesperado.';
+const tkt=id=>'TKT-'+String(id).padStart(4,'0');
+const STATUS={online:'Online',idle:'Ausente',dnd:'Não perturbe',offline:'Offline'};
+const PERMS=['ADMINISTRATOR','MANAGE_GUILD','BAN_MEMBERS','KICK_MEMBERS','MODERATE_MEMBERS','MANAGE_ROLES','MANAGE_CHANNELS','MANAGE_MESSAGES','MANAGE_THREADS','EMBED_LINKS','ATTACH_FILES','SEND_MESSAGES','READ_MESSAGE_HISTORY'];
+const CH_TYPES=[['text','Texto'],['voice','Voz'],['announcement','Anúncio'],['support','Suporte'],['forum','Fórum'],['stage','Palco'],['category','Categoria']];
+const CHL={text:'Texto',voice:'Voz',announcement:'Anúncio',support:'Suporte',forum:'Fórum',stage:'Palco',category:'Categoria'};
+const TEXTLIKE=['text','announcement','support','forum'];
+const PUN={'Advertência':{hist:'Aviso',status:'Registrado',color:'#c4b5fd'},'Timeout':{hist:'Timeout',status:'Ativo',color:'#fbbf24'},'Expulsão':{hist:'Kick',status:'Concluído',color:'#fb923c',remove:true},'Banimento':{hist:'Ban',status:'Ativo',color:'#f87171',remove:true}};
+const BOT_MODS=[['automod','AutoMod','Filtro automático de spam e links'],['tickets','Sistema de tickets','Abertura e fechamento pelo bot'],['welcome','Boas-vindas','Mensagem e cargo automático'],['logs','Audit logs','Registro de eventos em tempo real'],['antiraid','Anti-Raid','Bloqueio contra ataques de entrada']];
+const AUDIT_CATS=['Cargos','Canais','Punições','Mensagens','Tickets','Configurações'];
+const TICKET_STATUS=['Aberto','Em andamento','Encerrado'];
+const PRIO={'Urgente':'#f87171','Alta':'#fb923c','Média':'#c4b5fd','Baixa':'#94a3b8'};
+const punColor=t=>(PUN[t]&&PUN[t].color)||'#c4b5fd';
+const statusKey=s=>s==='Aberto'?'open':s==='Em andamento'?'prog':'closed';
+const svg=(p,s=16)=>raw('<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>');
+const I={
+dash:svg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+users:svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+shield:svg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>'),
+hash:svg('<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>'),
+speaker:svg('<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'),
+gavel:svg('<path d="m14.5 12.5-8 8a2.12 2.12 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>'),
+ticket:svg('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>'),
+mega:svg('<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'),
+bot:svg('<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>'),
+log:svg('<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>'),
+set:svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+search:svg('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',15),
+menu:svg('<line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/>',18),
+close:svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',18),
+logout:svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>'),
+refresh:svg('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>'),
+plus:svg('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+check:svg('<path d="M20 6 9 17l-5-5"/>',14),
+lock:svg('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',14),
+discord:raw('<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>')
+};
+const FALLBACK='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="80" height="80" rx="40" fill="#09090b"/><circle cx="40" cy="40" r="33" fill="none" stroke="url(#g)" stroke-width="4"/><text x="40" y="48" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="24" font-weight="800">NX</text></svg>');
+const brand=s=>html`<span class="badge" style="width:${s}px;height:${s}px"><img data-brand src="./nexus-banner.png" alt="NEXUS" width="${s}" height="${s}" decoding="async"></span>`;
+const DEFAULT_PREFS={panelName:'NEXUS ADM',serverName:'Meu servidor',notifyActions:true};
+const prefs=(()=>{try{return Object.assign({},DEFAULT_PREFS,JSON.parse(localStorage.getItem(CFG.prefsKey)||'{}'));}catch(_){return Object.assign({},DEFAULT_PREFS);}})();
+const savePrefs=()=>{try{localStorage.setItem(CFG.prefsKey,JSON.stringify(prefs));}catch(_){}};
+const emptyDb=()=>({roles:[],roleMap:new Map(),counts:new Map(),memberAll:[],memberMap:new Map(),members:[],channels:[],chById:new Map(),cats:[],mod:[],tickets:[],audit:[],modules:{}});
+let sb=null;
+const S={screen:'boot',user:null,adminName:'',adminEmail:'',denied:null,notice:'',epoch:0,loaded:false,busy:false,loadError:'',lastSync:null,raw:null,db:emptyDb(),cache:{history:{},messages:{}},tab:'dashboard',mobile:false,drawer:null,selMember:null,selTicket:null,modal:null,focusModal:false,lastActivity:Date.now(),ui:{memberSearch:'',memberRole:'all',membersLimit:150,roleSearch:'',modSearch:'',modType:'all',ticketFilter:'all',auditFilter:'all',auditOpen:null,settingsTab:'appearance'},embed:{channel:'',content:'',title:'',description:'',footer:'',color:'#8b5cf6'}};
+async function must(q){const r=await q;if(r.error)throw r.error;return r.data;}
+async function fetchAll(table,cols,order){
+  const out=[];
+  for(let from=0;;from+=CFG.page){
+    const r=await order(sb.from(table).select(cols)).range(from,from+CFG.page-1);
+    if(r.error)throw r.error;
+    out.push(...r.data);
+    if(r.data.length<CFG.page)break;
+  }
+  return out;
+}
+const LOADERS={
+core:async()=>{const [roles,members,memberRoles,channels]=await Promise.all([
+  fetchAll('roles','*',q=>q.order('id')),
+  fetchAll('members','*',q=>q.order('id')),
+  fetchAll('member_roles','member_id,role_id',q=>q.order('member_id').order('role_id')),
+  fetchAll('channels','*',q=>q.order('id'))]);
+  return {roles,members,memberRoles,channels};},
+mod:async()=>({mod:await must(sb.from('mod_logs').select('*').order('created_at',{ascending:false}).limit(500))}),
+tickets:async()=>({tickets:await must(sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(300))}),
+audit:async()=>({audit:await must(sb.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(400))}),
+modules:async()=>({modules:await must(sb.from('bot_modules').select('*'))})
+};
+function buildDb(r){
+  const roles=r.roles.map(x=>({id:x.id,name:x.name||'Sem nome',color:hexOr(x.color,'#71717a'),position:Number(x.position)||0,perms:Array.isArray(x.perms)?x.perms:[]})).sort((a,b)=>b.position-a.position||a.name.localeCompare(b.name,'pt-BR'));
+  const roleMap=new Map(roles.map(x=>[x.id,x]));
+  const rolesOf=new Map();
+  r.memberRoles.forEach(x=>{if(!rolesOf.has(x.member_id))rolesOf.set(x.member_id,[]);rolesOf.get(x.member_id).push(x.role_id);});
+  const memberAll=r.members.map(x=>({id:x.id,name:x.name||'Sem nome',tag:x.tag||'',status:x.status||'offline',joinedAt:x.joined_at,avatar:initials(x.name),active:x.active!==false,roles:(rolesOf.get(x.id)||[]).filter(id=>roleMap.has(id))}));
+  const members=memberAll.filter(m=>m.active).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  const counts=new Map();
+  members.forEach(m=>m.roles.forEach(id=>counts.set(id,(counts.get(id)||0)+1)));
+  const raws=new Map(r.channels.map(x=>[x.id,x]));
+  const channels=r.channels.map(x=>({id:x.id,name:x.name,type:x.type,categoryId:x.category_id||null,category:(x.category_id&&raws.has(x.category_id))?raws.get(x.category_id).name:'',topic:x.topic||'',position:Number(x.position)||0}));
+  const chById=new Map(channels.map(x=>[x.id,x]));
+  const cats=channels.filter(x=>x.type==='category').sort(byPos);
+  const mod=(r.mod||[]).map(x=>({id:String(x.id),type:x.type,targetId:x.target_id||'',targetName:x.target_name||'',modName:x.mod_name||'—',reason:x.reason||'',status:x.status,createdAt:x.created_at}));
+  const tickets=(r.tickets||[]).map(x=>({id:String(x.id),title:x.title||'',userName:x.user_name||'',category:x.category||'',priority:x.priority,status:x.status,staffName:x.staff_name||'Não atribuído',createdAt:x.created_at}));
+  const audit=(r.audit||[]).map(x=>({id:String(x.id),category:x.category,action:x.action,details:x.details||{},actorName:x.actor_name||'Sistema',createdAt:x.created_at}));
+  const modules={};(r.modules||[]).forEach(x=>{modules[x.key]=!!x.enabled;});
+  return {roles,roleMap,counts,memberAll,memberMap:new Map(memberAll.map(x=>[x.id,x])),members,channels,chById,cats,mod,tickets,audit,modules};
+}
+async function reload(keys){
+  const ep=S.epoch;
+  try{
+    const parts=await Promise.all(keys.map(k=>LOADERS[k]()));
+    if(ep!==S.epoch)return;
+    S.raw=Object.assign(S.raw||{},...parts);
+    S.db=buildDb(S.raw);
+    S.lastSync=new Date();
+    S.loadError='';
+  }catch(err){
+    if(ep!==S.epoch)return;
+    S.loadError=errMsg(err);
+  }
+  if(S.screen==='app')render();
+}
+async function loadHistory(id){
+  if(S.cache.history[id])return;
+  try{S.cache.history[id]=await must(sb.from('member_history').select('*').eq('member_id',id).order('occurred_at',{ascending:false}).limit(100));}
+  catch(err){S.cache.history[id]=[];toast('Histórico indisponível: '+errMsg(err),'warn');}
+  if(S.drawer==='member'&&S.selMember===id)render();
+}
+async function loadMessages(id){
+  if(S.cache.messages[id])return;
+  try{S.cache.messages[id]=await must(sb.from('ticket_messages').select('*').eq('ticket_id',id).order('created_at',{ascending:true}).limit(300));}
+  catch(err){S.cache.messages[id]=[];toast('Mensagens indisponíveis: '+errMsg(err),'warn');}
+  if(S.drawer==='ticket'&&S.selTicket===id)render();
+}
+function toast(msg,kind){
+  const box=$('toasts');
+  if(!box)return;
+  const el=document.createElement('div');
+  el.className='toast '+(kind==='warn'?'toast-warn':kind==='info'?'toast-info':'toast-ok');
+  el.textContent=msg;
+  box.appendChild(el);
+  setTimeout(()=>el.remove(),4200);
+}
+function run(fn,msg){
+  if(S.busy)return;
+  S.busy=true;
+  document.body.classList.add('busy');
+  Promise.resolve().then(fn).then(()=>{if(msg&&prefs.notifyActions)toast(msg,'ok');}).catch(err=>{console.error(err);toast('Não foi possível concluir: '+errMsg(err),'warn');}).finally(()=>{S.busy=false;document.body.classList.remove('busy');});
+}
+async function audit(category,action,details){
+  await must(sb.from('audit_logs').insert({category,action,details:details||{},actor_id:S.user.id,actor_name:S.adminName}));
+}
+async function doRoleSave(fd){
+  const editing=(S.modal&&S.modal.role)||null;
+  const name=clamp(fd.get('name'),60);
+  if(!name)throw new Error('Informe o nome do cargo.');
+  const color=hexOr(fd.get('color'),'#8b5cf6');
+  const perms=PERMS.filter(p=>fd.get('perm_'+p)==='on');
+  const id=editing?editing.id:'local-'+uid();
+  const position=editing?editing.position:S.db.roles.reduce((n,r)=>Math.max(n,r.position),0)+1;
+  await must(sb.from('roles').upsert({id,name,color,position,perms}));
+  await audit('Cargos',(editing?'Editou':'Criou')+' o cargo '+name,{roleId:id,perms});
+  S.modal=null;
+  await reload(['core','audit']);
+}
+async function doRoleDelete(id){
+  const r=S.db.roleMap.get(id);
+  if(!r)throw new Error('Cargo não encontrado.');
+  const affected=S.db.members.filter(m=>m.roles.includes(id)).length;
+  await must(sb.from('roles').delete().eq('id',id));
+  await audit('Cargos','Excluiu o cargo '+r.name,{roleId:id,membersAffected:affected});
+  S.modal=null;
+  await reload(['core','audit']);
+}
+async function doChannelSave(fd){
+  const editing=(S.modal&&S.modal.channel)||null;
+  const type=String(fd.get('type')||'text');
+  let name=clamp(fd.get('name'),100);
+  if(!name)throw new Error('Informe o nome do canal.');
+  if(TEXTLIKE.includes(type))name=name.toLowerCase().replace(/\s+/g,'-');
+  const categoryId=type==='category'?null:(String(fd.get('category')||'')||null);
+  if(categoryId){const cat=S.db.chById.get(categoryId);if(!cat||cat.type!=='category')throw new Error('Categoria inválida.');}
+  const topic=clamp(fd.get('topic'),200);
+  const id=editing?editing.id:'local-'+uid();
+  const position=editing?editing.position:S.db.channels.reduce((n,c)=>Math.max(n,c.position),0)+1;
+  await must(sb.from('channels').upsert({id,name,type,category_id:categoryId,topic,position}));
+  await audit('Canais',(editing?'Editou':'Criou')+' o canal '+name,{channelId:id,type,categoryId});
+  S.modal=null;
+  await reload(['core','audit']);
+}
+async function doChannelDelete(id){
+  const c=S.db.chById.get(id);
+  if(!c)throw new Error('Canal não encontrado.');
+  await must(sb.from('channels').delete().eq('id',id));
+  await audit('Canais','Excluiu '+(c.type==='category'?'a categoria ':'o canal ')+c.name,{channelId:id});
+  S.modal=null;
+  await reload(['core','audit']);
+}
+async function doToggleRole(memberId,roleId){
+  const m=S.db.memberMap.get(memberId),r=S.db.roleMap.get(roleId);
+  if(!m||!r)throw new Error('Membro ou cargo não encontrado.');
+  const has=m.roles.includes(roleId);
+  if(has)await must(sb.from('member_roles').delete().eq('member_id',memberId).eq('role_id',roleId));
+  else await must(sb.from('member_roles').upsert({member_id:memberId,role_id:roleId},{onConflict:'member_id,role_id',ignoreDuplicates:true}));
+  await must(sb.from('member_history').insert({member_id:memberId,type:'Cargo',description:(has?'Removido':'Aplicado')+' o cargo '+r.name,created_by:S.user.id}));
+  await audit('Cargos',(has?'Removeu':'Aplicou')+' o cargo '+r.name+' de '+m.name,{memberId,roleId});
+  delete S.cache.history[memberId];
+  await reload(['core','audit']);
+  await loadHistory(memberId);
+}
+async function applyPunishment(type,memberId,name,reason){
+  const pun=PUN[type];
+  if(!pun)throw new Error('Tipo de punição inválido.');
+  const m=memberId?S.db.memberMap.get(memberId):null;
+  const label=m?m.name:name;
+  await must(sb.from('mod_logs').insert({type,target_id:m?m.id:null,target_name:label,mod_id:S.user.id,mod_name:S.adminName,reason,status:pun.status}));
+  if(m){
+    await must(sb.from('member_history').insert({member_id:m.id,type:pun.hist,description:type+': '+reason,created_by:S.user.id}));
+    if(pun.remove)await must(sb.from('members').update({active:false,status:'offline'}).eq('id',m.id));
+  }
+  await audit('Punições',type+' aplicado em '+label,{memberId:m?m.id:null,reason});
+  S.modal=null;
+  if(pun.remove){S.drawer=null;S.selMember=null;}
+  if(m)delete S.cache.history[m.id];
+  await reload(['core','mod','audit']);
+  if(m&&S.drawer==='member'&&S.selMember===m.id)await loadHistory(m.id);
+}
+async function doTicketStatus(id,status){
+  const t=S.db.tickets.find(x=>x.id===id);
+  if(!t)throw new Error('Ticket não encontrado.');
+  const patch={status};
+  if(!t.staffName||t.staffName==='Não atribuído')patch.staff_name=S.adminName;
+  await must(sb.from('tickets').update(patch).eq('id',id));
+  await audit('Tickets','Alterou o status de '+tkt(id)+' para '+status,{ticketId:id,status});
+  await reload(['tickets','audit']);
+}
+async function doTicketReply(id,body){
+  const text=clamp(body,1500);
+  if(!text)throw new Error('Digite uma resposta.');
+  await must(sb.from('ticket_messages').insert({ticket_id:id,sender_name:S.adminName,sender_kind:'staff',body:text}));
+  const t=S.db.tickets.find(x=>x.id===id);
+  const patch={};
+  if(t&&(!t.staffName||t.staffName==='Não atribuído'))patch.staff_name=S.adminName;
+  if(t&&t.status==='Aberto')patch.status='Em andamento';
+  if(Object.keys(patch).length)await must(sb.from('tickets').update(patch).eq('id',id));
+  delete S.cache.messages[id];
+  await reload(['tickets']);
+  await loadMessages(id);
+}
+async function doSendEmbed(){
+  const f=S.embed;
+  const ch=S.db.chById.get(f.channel);
+  if(!ch||!TEXTLIKE.includes(ch.type))throw new Error('Escolha um canal de texto ou anúncio.');
+  const title=clamp(f.title,256),description=clamp(f.description,4000),content=clamp(f.content,2000),footer=clamp(f.footer,200);
+  if(!title&&!description&&!content)throw new Error('O anúncio está vazio.');
+  if(/@(everyone|here)/i.test(content+' '+description))throw new Error('Menções a @everyone e @here não são permitidas.');
+  await must(sb.from('embeds').insert({channel_id:ch.id,title,description,content,color:hexOr(f.color,'#8b5cf6'),footer,created_by:S.user.id,status:'pendente'}));
+  await audit('Mensagens','Preparou anúncio em #'+ch.name,{channelId:ch.id,title});
+  await reload(['audit']);
+}
+async function doToggleModule(key){
+  const next=!S.db.modules[key];
+  const label=(BOT_MODS.find(b=>b[0]===key)||[key,key])[1];
+  await must(sb.from('bot_modules').upsert({key,enabled:next,updated_at:new Date().toISOString()}));
+  await audit('Configurações',(next?'Ativou':'Desativou')+' o módulo '+label,{key,enabled:next});
+  await reload(['modules','audit']);
+}
+function doExport(){
+  const d=S.db;
+  const payload={exportedAt:new Date().toISOString(),panel:prefs.panelName,roles:d.roles,members:d.members.map(m=>({id:m.id,name:m.name,tag:m.tag,status:m.status,joinedAt:m.joinedAt,roles:m.roles})),channels:d.channels,moderation:d.mod,tickets:d.tickets,audit:d.audit,modules:d.modules};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='nexus-adm-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('Backup exportado.','ok');
+}
+function savePrefsFromForm(){
+  const p=$('cfg-panel'),s=$('cfg-server');
+  const panel=clamp(p?p.value:'',40),server=clamp(s?s.value:'',60);
+  if(panel)prefs.panelName=panel;
+  if(server)prefs.serverName=server;
+  savePrefs();
+  toast('Preferências salvas.','ok');
+  render();
+}
+function displayName(u){
+  const m=u.user_metadata||{},c=m.custom_claims||{};
+  return clamp(c.global_name||c.username||m.full_name||m.name||m.user_name||(u.email?u.email.split('@')[0]:'')||'Administrador',60)||'Administrador';
+}
+function resetSession(){
+  S.epoch++;
+  S.user=null;S.adminName='';S.adminEmail='';S.loaded=false;S.raw=null;S.db=emptyDb();
+  S.cache={history:{},messages:{}};S.modal=null;S.drawer=null;S.selMember=null;S.selTicket=null;S.loadError='';
+}
+async function enterSession(session){
+  const ep=++S.epoch;
+  S.user=session.user;
+  S.adminName=displayName(session.user);
+  S.adminEmail=session.user.email||'';
+  S.loaded=false;
+  S.screen='boot';
+  render();
+  const res=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(ep!==S.epoch)return;
+  if(res.error||!res.data){
+    S.denied=session.user.id;
+    S.user=null;
+    S.screen='login';
+    render();
+    await sb.auth.signOut();
+    return;
+  }
+  S.denied=null;
+  S.lastActivity=Date.now();
+  S.screen='app';
+  render();
+  await reload(['core','mod','tickets','audit','modules']);
+  if(ep!==S.epoch)return;
+  S.loaded=true;
+  render();
+}
+async function onEmailLogin(form){
+  const fd=new FormData(form);
+  const email=clamp(fd.get('email'),160).toLowerCase();
+  const password=String(fd.get('password')||'');
+  const err=$('login-error');
+  const btn=form.querySelector('button[type="submit"]');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){err.textContent='Informe um e-mail válido e uma senha com pelo menos 8 caracteres.';return;}
+  S.denied=null;
+  btn.disabled=true;
+  err.textContent='';
+  try{
+    const res=await sb.auth.signInWithPassword({email,password});
+    if(res.error)throw res.error;
+  }catch(e){
+    err.textContent=(e&&e.status===429)?'Muitas tentativas. Aguarde alguns minutos.':'Não foi possível entrar com esses dados.';
+  }finally{
+    btn.disabled=false;
+    const p=form.querySelector('input[name="password"]');
+    if(p)p.value='';
+  }
+}
+async function onDiscordLogin(){
+  S.denied=null;
+  const url=new URL(location.href);
+  url.search='';
+  url.hash='';
+  const res=await sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:url.toString()}});
+  if(res.error)toast('Não foi possível iniciar o login com Discord.','warn');
+}
+const viewBoot=()=>html`<div class="boot"><div class="spinner" aria-hidden="true"></div><p class="muted">Verificando acesso seguro...</p></div>`;
+function viewLogin(){
+  return html`<div class="login-wrap"><div class="login-card">
+<div class="login-top">${brand(38)}<span class="pill pill-ok"><span class="dot"></span>Acesso restrito</span></div>
+<div class="login-hero"><div class="login-emblem">${I.discord}</div><h1 class="login-title">NEXUS <span class="grad">ADM</span></h1><p class="login-sub">Central de administração, moderação, tickets e auditoria.</p></div>
+${S.notice?html`<div class="notice">${S.notice}</div>`:''}
+${S.denied?html`<div class="notice err">Esta conta não tem acesso ao painel. Peça para cadastrar este UID como administrador:<code class="uid">${S.denied}</code></div>`:''}
+<form id="login-form" class="stack" novalidate>
+<label class="field"><span class="label">E-mail</span><input class="input" name="email" type="email" autocomplete="username" maxlength="160" required></label>
+<label class="field"><span class="label">Senha</span><input class="input" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label>
+<p class="err-text" id="login-error" role="alert"></p>
+<button class="btn btn-primary btn-block" type="submit">Entrar com e-mail</button>
+</form>
+<div class="divider"><span>ou</span></div>
+<button class="btn btn-discord btn-block" data-do="discord-login">${I.discord}<span>Continuar com Discord</span></button>
+<p class="foot-note">${I.lock}<span>Acesso somente para administradores cadastrados.</span></p>
+</div></div>`;
+}
+const skeleton=()=>html`<div class="skel-grid"><div class="skel"></div><div class="skel"></div><div class="skel tall"></div></div>`;
+function navItems(){
+  const open=S.db.tickets.filter(t=>t.status==='Aberto').length;
+  return [
+    {id:'dashboard',label:'Dashboard',icon:I.dash},
+    {id:'members',label:'Membros',icon:I.users},
+    {id:'roles',label:'Cargos',icon:I.shield},
+    {id:'channels',label:'Canais',icon:I.hash},
+    {id:'moderation',label:'Moderação',icon:I.gavel},
+    {id:'tickets',label:'Tickets',icon:I.ticket,badge:open},
+    {id:'announcements',label:'Anúncios',icon:I.mega},
+    {id:'bot',label:'Bot',icon:I.bot},
+    {id:'audit',label:'Logs',icon:I.log},
+    {id:'settings',label:'Configurações',icon:I.set}
+  ];
+}
+function viewApp(){
+  const nav=navItems();
+  const cur=nav.find(n=>n.id===S.tab)||nav[0];
+  const ok=!S.loadError;
+  return html`<div class="app">
+<div class="scrim ${S.mobile?'open':''}" data-do="close-nav"></div>
+<aside class="sidebar ${S.mobile?'open':''}">
+<div class="sb-head"><div class="brand">${brand(36)}<div class="min0"><div class="brand-name">${prefs.panelName}</div><div class="sb-sub">Central de comando</div></div></div><button class="icon-btn menu-only" data-do="close-nav" aria-label="Fechar menu">${I.close}</button></div>
+<nav class="sb-nav" aria-label="Principal">${nav.map(n=>html`<button class="nav-btn ${S.tab===n.id?'active':''}" data-do="nav" data-id="${n.id}"><span class="nav-l">${n.icon}<span>${n.label}</span></span>${n.badge?html`<span class="nav-badge">${n.badge}</span>`:''}</button>`)}</nav>
+<div class="sb-foot"><div class="user-box"><div class="who"><div class="avatar" style="background:${gradFor(S.adminName)}">${initials(S.adminName)}</div><div class="min0"><div class="who-name">${S.adminName}</div><div class="who-sub">Administrador</div></div></div><button class="icon-btn danger" data-do="logout" aria-label="Sair" title="Sair">${I.logout}</button></div></div>
+</aside>
+<div class="main">
+<header class="topbar"><div class="tb-l"><button class="icon-btn menu-only" data-do="open-nav" aria-label="Abrir menu">${I.menu}</button><h1 class="tb-title">${cur.label}</h1></div>
+<div class="tb-r"><span class="pill ${ok?'pill-ok':'pill-bad'}"><span class="dot"></span>${ok?'Banco conectado':'Falha de conexão'}</span><button class="icon-btn" data-do="reload" aria-label="Atualizar dados" title="Atualizar">${I.refresh}</button></div></header>
+${S.loadError?html`<div class="banner-err" role="alert"><span>${S.loadError}</span><button class="btn btn-ghost btn-sm" data-do="dismiss-err">Fechar</button></div>`:''}
+<main class="content">${S.loaded?viewTab():skeleton()}</main>
+<nav class="bottom-nav" aria-label="Atalhos">
+<button class="bn ${S.tab==='dashboard'?'active':''}" data-do="nav" data-id="dashboard">${I.dash}<span>Início</span></button>
+<button class="bn ${S.tab==='members'?'active':''}" data-do="nav" data-id="members">${I.users}<span>Membros</span></button>
+<button class="bn ${S.tab==='moderation'?'active':''}" data-do="nav" data-id="moderation">${I.gavel}<span>Mod</span></button>
+<button class="bn ${S.tab==='tickets'?'active':''}" data-do="nav" data-id="tickets">${I.ticket}<span>Tickets</span></button>
+<button class="bn" data-do="open-nav">${I.menu}<span>Mais</span></button>
+</nav>
+</div></div>`;
+}
+function viewTab(){
+  switch(S.tab){
+    case 'members':return vMembers();
+    case 'roles':return vRoles();
+    case 'channels':return vChannels();
+    case 'moderation':return vMod();
+    case 'tickets':return vTickets();
+    case 'announcements':return vAnnounce();
+    case 'bot':return vBot();
+    case 'audit':return vAudit();
+    case 'settings':return vSettings();
+    default:return vDash();
+  }
+}
+const stat=(label,val,sub,icon,accent)=>html`<div class="card stat" style="--accent:${accent}"><div class="min0"><div class="stat-label">${label}</div><div class="stat-val">${val}</div><div class="stat-sub">${sub}</div></div><div class="stat-ico">${icon}</div></div>`;
+const feedRow=a=>html`<div class="feed"><span class="tag xs violet">${a.category}</span><span class="feed-t"><strong>${a.actorName}</strong> ${a.action}</span><span class="xs dim">${dRel(a.createdAt)}</span></div>`;
+function bars(items){const max=Math.max(1,...items.map(x=>x.n));return items.map(x=>html`<div class="bar"><span class="bar-v">${x.n}</span><div class="bar-track"><div class="bar-fill" style="height:${Math.max(4,Math.round(x.n/max*100))}%"></div></div><span class="bar-l">${x.label}</span></div>`);}
+function vDash(){
+  const d=S.db,mem=d.members;
+  const online=mem.filter(m=>m.status==='online').length;
+  const openT=d.tickets.filter(t=>t.status==='Aberto').length;
+  const progT=d.tickets.filter(t=>t.status==='Em andamento').length;
+  const urgent=d.tickets.filter(t=>t.status!=='Encerrado'&&t.priority==='Urgente').length;
+  const noRole=mem.filter(m=>!m.roles.length).length;
+  const off=BOT_MODS.filter(b=>!d.modules[b[0]]).length;
+  const week=lastDays(7).map(x=>({label:x.label,n:d.audit.filter(a=>a.createdAt&&a.createdAt.slice(0,10)===x.key).length}));
+  const st=['online','idle','dnd','offline'].map(k=>({label:STATUS[k],n:mem.filter(m=>m.status===k).length}));
+  const alerts=[];
+  if(urgent)alerts.push(['red',urgent+' ticket(s) urgente(s) em aberto']);
+  if(openT)alerts.push(['violet',openT+' ticket(s) aguardando atendimento']);
+  if(noRole)alerts.push(['amber',noRole+' membro(s) sem cargo']);
+  if(off)alerts.push(['amber',off+' módulo(s) do bot desligado(s)']);
+  return html`
+<section class="hero">
+<div class="hero-l"><span class="hero-mark">${prefs.serverName.slice(0,2).toUpperCase()}</span><div class="min0"><h2 class="hero-t">${prefs.serverName}</h2><p class="small muted">Dados atualizados ${dRel(S.lastSync)}</p></div></div>
+<button class="btn btn-primary" data-do="nav" data-id="announcements">${I.mega}<span>Novo anúncio</span></button>
+</section>
+<section class="grid-4">
+${stat('Membros ativos',mem.length,'Sincronizados',I.users,'#8b5cf6')}
+${stat('Online agora',online,'Status atual',I.dash,'#10b981')}
+${stat('Tickets abertos',openT,progT+' em andamento',I.ticket,'#f59e0b')}
+${stat('Cargos',d.roles.length,'Hierarquia configurada',I.shield,'#6366f1')}
+</section>
+<section class="grid-dash">
+<div class="card"><div class="card-head"><div><h3 class="card-title">Ações administrativas</h3><p class="small muted">Últimos 7 dias</p></div></div><div class="chart">${bars(week)}</div></div>
+<div class="card"><h3 class="card-title">Saúde do servidor</h3><div class="stack-sm">${alerts.length?alerts.map(a=>html`<div class="alert alert-${a[0]}">${a[1]}</div>`):html`<div class="alert alert-emerald">Nenhum alerta no momento.</div>`}</div></div>
+</section>
+<section class="grid-2">
+<div class="card"><h3 class="card-title">Status dos membros</h3><div class="chart sm">${bars(st)}</div></div>
+<div class="card"><h3 class="card-title">Atividade recente</h3>${d.audit.length?d.audit.slice(0,6).map(feedRow):html`<p class="small dim">Nenhuma ação registrada ainda.</p>`}</div>
+</section>`;
+}
+function chipsOf(m){
+  const list=m.roles.map(id=>S.db.roleMap.get(id)).filter(Boolean);
+  return list.length?list.map(r=>html`<span class="tag" style="${roleStyle(r.color)}"><span class="dot" style="background:${r.color}"></span>${r.name}</span>`):html`<span class="xs dim">Sem cargos</span>`;
+}
+function vMembers(){
+  const q=S.ui.memberSearch.trim().toLowerCase();
+  const all=S.db.members.filter(m=>(!q||m.name.toLowerCase().includes(q)||m.tag.toLowerCase().includes(q)||m.id.includes(q))&&(S.ui.memberRole==='all'||m.roles.includes(S.ui.memberRole)));
+  const shown=all.slice(0,S.ui.membersLimit);
+  return html`<div class="toolbar"><div class="search wide"><span class="search-ico">${I.search}</span><input class="input" id="member-search" type="search" maxlength="80" placeholder="Pesquisar por nome, @usuário ou ID" value="${S.ui.memberSearch}" autocomplete="off"></div>
+<select class="select select-auto" id="member-role" aria-label="Filtrar por cargo"><option value="all">Todos os cargos</option>${S.db.roles.map(r=>html`<option value="${r.id}" ${S.ui.memberRole===r.id?'selected':''}>${r.name}</option>`)}</select></div>
+<div class="table-wrap"><table><thead><tr><th>Membro</th><th>ID</th><th>Cargos</th><th>Entrada</th><th class="right">Ações</th></tr></thead><tbody>
+${shown.length?shown.map(m=>html`<tr><td><div class="who"><div class="av-wrap"><div class="avatar avatar-round" style="background:${gradFor(m.id)}">${m.avatar}</div><span class="status-dot st-${m.status}" title="${STATUS[m.status]||''}"></span></div><div class="min0"><div class="strong">${m.name}</div><div class="xs dim">${m.tag}</div></div></div></td>
+<td class="mono small muted">${m.id}</td>
+<td><div class="chips">${chipsOf(m)}</div></td>
+<td class="small muted">${dDate(m.joinedAt)}</td>
+<td class="right"><div class="btn-row" style="justify-content:flex-end"><button class="btn btn-ghost btn-sm" data-do="member" data-id="${m.id}">Gerenciar</button><button class="btn btn-ghost btn-sm" data-do="punish" data-id="${m.id}" data-v="Timeout">Timeout</button><button class="btn btn-ghost btn-sm" data-do="punish" data-id="${m.id}" data-v="Expulsar">Expulsar</button><button class="btn btn-danger btn-sm" data-do="punish" data-id="${m.id}" data-v="Banir">Banir</button></div></td></tr>`):html`<tr><td colspan="5" class="empty-cell">Nenhum membro encontrado.</td></tr>`}
+</tbody></table></div>
+${all.length>shown.length?html`<div class="more"><button class="btn btn-ghost" data-do="more-members">Mostrar mais (${all.length-shown.length} restantes)</button></div>`:''}`;
+}
+function vRoles(){
+  const q=S.ui.roleSearch.trim().toLowerCase();
+  const list=S.db.roles.filter(r=>!q||r.name.toLowerCase().includes(q));
+  return html`<div class="toolbar"><div class="search wide"><span class="search-ico">${I.search}</span><input class="input" id="role-search" type="search" maxlength="60" placeholder="Pesquisar cargos" value="${S.ui.roleSearch}" autocomplete="off"></div><button class="btn btn-primary" data-do="role-new">${I.plus}<span>Criar cargo</span></button></div>
+<div class="grid-3">${list.length?list.map(r=>html`<article class="card role-card"><div class="row-between"><div class="row-gap min0"><span class="role-dot" style="background:${r.color};box-shadow:0 0 14px ${r.color}"></span><div class="min0"><div class="strong">${r.name}</div><div class="mono xs dim">Posição ${r.position} · ${S.db.counts.get(r.id)||0} membro(s)</div></div></div><div class="btn-row"><button class="btn btn-ghost btn-sm" data-do="role-edit" data-id="${r.id}">Editar</button><button class="btn btn-ghost btn-sm danger-text" data-do="role-del" data-id="${r.id}">Excluir</button></div></div><div class="chips">${r.perms.slice(0,5).map(p=>html`<span class="tag mono xs">${p}</span>`)}${r.perms.length>5?html`<span class="tag mono xs violet">+${r.perms.length-5}</span>`:''}</div></article>`):html`<div class="card empty">Nenhum cargo encontrado.</div>`}</div>`;
+}
+function chanLabel(t){return CHL[t]||t;}
+function vChannels(){
+  const d=S.db;
+  const orphans=d.channels.filter(c=>c.type!=='category'&&!c.categoryId).sort(byPos);
+  const groups=[];
+  if(orphans.length)groups.push({cat:null,list:orphans});
+  d.cats.forEach(cat=>groups.push({cat,list:d.channels.filter(c=>c.type!=='category'&&c.categoryId===cat.id).sort(byPos)}));
+  return html`<div class="toolbar"><p class="small muted">Categorias, canais de texto, anúncio, suporte, voz e fórum.</p><button class="btn btn-primary" data-do="chan-new">${I.plus}<span>Novo canal</span></button></div>
+${groups.length?'':html`<div class="card empty">Nenhum canal cadastrado.</div>`}
+${groups.map(g=>html`<section class="chan-group"><div class="chan-cat-head"><span class="cat-name">${g.cat?g.cat.name:'Sem categoria'}</span>${g.cat?html`<div class="btn-row"><button class="btn btn-ghost btn-sm" data-do="chan-edit" data-id="${g.cat.id}">Editar</button><button class="btn btn-ghost btn-sm danger-text" data-do="chan-del" data-id="${g.cat.id}">Excluir</button></div>`:''}</div>
+${g.list.length?g.list.map(c=>html`<div class="chan-row"><div class="chan-main"><span class="chan-ico">${c.type==='voice'?I.speaker:I.hash}</span><div class="min0"><div class="strong">${c.name}</div><div class="xs dim">${c.topic||'Sem descrição'}</div></div></div><div class="chan-side"><span class="tag mono xs">${chanLabel(c.type)}</span><div class="btn-row"><button class="btn btn-ghost btn-sm" data-do="chan-edit" data-id="${c.id}">Editar</button><button class="btn btn-ghost btn-sm danger-text" data-do="chan-del" data-id="${c.id}">Excluir</button></div></div></div>`):html`<div class="xs dim pad-l">Nenhum canal nesta categoria.</div>`}</section>`)}`;
+}
+function vMod(){
+  const q=S.ui.modSearch.trim().toLowerCase();
+  const list=S.db.mod.filter(x=>(S.ui.modType==='all'||x.type===S.ui.modType)&&(!q||x.targetName.toLowerCase().includes(q)||x.reason.toLowerCase().includes(q)||x.id.includes(q)));
+  return html`<div class="toolbar"><div class="toolbar-l"><div class="search wide"><span class="search-ico">${I.search}</span><input class="input" id="mod-search" type="search" maxlength="80" placeholder="Buscar ocorrência, usuário ou motivo" value="${S.ui.modSearch}" autocomplete="off"></div><select class="select select-auto" id="mod-type" aria-label="Tipo de punição"><option value="all">Todos os tipos</option>${Object.keys(PUN).map(t=>html`<option value="${t}" ${S.ui.modType===t?'selected':''}>${t}</option>`)}</select></div><button class="btn btn-danger" data-do="mod-new">${I.gavel}<span>Nova punição</span></button></div>
+<div class="stack-sm">${list.length?list.map(x=>html`<article class="card mod-row"><div class="min0"><div class="row-gap wrap"><span class="mono xs dim">MOD-${x.id}</span><span class="tag" style="color:${punColor(x.type)}">${x.type}</span><strong>${x.targetName}</strong></div><p class="small reason">${x.reason}</p></div><div class="mod-meta"><div class="xs muted">Moderador: <strong>${x.modName}</strong></div><div class="xs dim">${dDT(x.createdAt)}</div><span class="tag xs">${x.status}</span></div></article>`):html`<div class="card empty">Nenhuma ocorrência encontrada.</div>`}</div>`;
+}
+function vTickets(){
+  const f=S.ui.ticketFilter;
+  const list=S.db.tickets.filter(t=>f==='all'||t.status===f);
+  return html`<div class="toolbar"><div class="pill-row">${['all'].concat(TICKET_STATUS).map(s=>html`<button class="pill-btn ${f===s?'active':''}" data-do="ticket-filter" data-id="${s}">${s==='all'?'Todos':s}</button>`)}</div></div>
+<div class="grid-3">${list.length?list.map(t=>html`<article class="card ticket-card" role="button" tabindex="0" data-do="ticket" data-id="${t.id}"><div class="row-between"><span class="mono xs dim">${tkt(t.id)}</span><span class="tag xs" style="color:${PRIO[t.priority]||'#c4b5fd'}">${t.priority}</span></div><div class="min0"><div class="strong">${t.title}</div><div class="small muted">${t.userName} · ${t.category}</div></div><div class="row-between top-line"><span class="st-txt st-${statusKey(t.status)}"><span class="dot"></span>${t.status}</span><span class="xs dim">${dRel(t.createdAt)}</span></div></article>`):html`<div class="card empty">Nenhum ticket nesta visão.</div>`}</div>`;
+}
+function targetChannels(){return S.db.channels.filter(c=>TEXTLIKE.includes(c.type)).sort(byPos);}
+function ensureEmbedChannel(){const list=targetChannels();if(!list.some(c=>c.id===S.embed.channel))S.embed.channel=list.length?list[0].id:'';}
+function md(text){
+  return esc(text).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_\n]+)__/g,'<u>$1</u>').replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');
+}
+function previewHtml(){
+  const f=S.embed,ch=S.db.chById.get(f.channel);
+  return html`<div class="dc-head"><strong>#${ch?ch.name:'sem-canal'}</strong><span>Pré-visualização</span></div>
+<div class="dc-msg"><div class="avatar avatar-round sm" style="background:linear-gradient(135deg,#ef4444,#8b5cf6)">${initials(S.adminName)}</div>
+<div class="dc-body"><div class="dc-meta"><strong>${prefs.panelName}</strong><span class="bot-tag">APP</span><span class="xs dim">agora</span></div>
+${f.content?html`<div class="dc-text">${raw(md(f.content))}</div>`:''}
+<div class="dc-embed" style="border-left-color:${hexOr(f.color,'#8b5cf6')}">${f.title?html`<div class="dc-title">${f.title}</div>`:''}${f.description?html`<div class="dc-desc">${raw(md(f.description))}</div>`:''}${f.footer?html`<div class="dc-foot">${f.footer}</div>`:''}</div></div></div>`;
+}
+function renderPreview(){const el=$('embed-preview');if(el)el.innerHTML=fmt(previewHtml());}
+function vAnnounce(){
+  ensureEmbedChannel();
+  const f=S.embed,targets=targetChannels();
+  return html`<div class="split"><section class="card stack">
+<h3 class="card-title">Editor de anúncio</h3>
+<div class="grid-2">
+<label class="field"><span class="label">Canal de destino</span><select class="select" id="embed-channel">${targets.length?targets.map(c=>html`<option value="${c.id}" ${c.id===f.channel?'selected':''}>#${c.name}</option>`):html`<option value="">Nenhum canal de texto</option>`}</select></label>
+<label class="field"><span class="label">Cor do embed</span><div class="row-gap"><input class="color-in" type="color" data-ef="color" value="${hexOr(f.color,'#8b5cf6')}" aria-label="Escolher cor"><input class="input mono" data-ef="color" maxlength="7" value="${f.color}"></div></label>
+</div>
+<label class="field"><span class="label">Mensagem</span><input class="input" data-ef="content" maxlength="2000" value="${f.content}" placeholder="Texto acima do embed"></label>
+<label class="field"><span class="label">Título</span><input class="input" data-ef="title" maxlength="256" value="${f.title}"></label>
+<label class="field"><span class="label">Descrição (**negrito**, *itálico*, __sublinhado__, crase para código)</span><textarea class="textarea" data-ef="description" maxlength="4000">${f.description}</textarea></label>
+<label class="field"><span class="label">Rodapé</span><input class="input" data-ef="footer" maxlength="200" value="${f.footer}"></label>
+<div class="btn-row"><button class="btn btn-primary" data-do="embed-send" ${targets.length?'':'disabled'}>Enviar para o canal</button></div>
+</section>
+<section class="card preview" id="embed-preview">${previewHtml()}</section></div>`;
+}
+function toggleBtn(key,on,action,label){return html`<button class="toggle ${on?'on':''}" data-do="${action}" data-id="${key}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${label}"><span class="knob"></span></button>`;}
+function vBot(){
+  const on=BOT_MODS.filter(b=>S.db.modules[b[0]]).length;
+  return html`<div class="alert alert-red alert-row">${I.shield}<div class="small"><strong>Segurança:</strong> o token do bot, o client secret e as chaves de serviço ficam somente no backend, em variáveis de ambiente. Este painel usa apenas a chave pública e a sessão do administrador.</div></div>
+<div class="grid-3">
+<div class="card"><div class="stat-label">Módulos ativos</div><div class="stat-val">${on} / ${BOT_MODS.length}</div><div class="stat-sub">Configuração gravada no banco</div></div>
+<div class="card"><div class="stat-label">Última leitura</div><div class="stat-val" style="font-size:18px">${dRel(S.lastSync)}</div><div class="stat-sub">Dados carregados neste painel</div></div>
+<div class="card"><div class="stat-label">Execução no Discord</div><div class="stat-val" style="font-size:18px">Pelo bot</div><div class="stat-sub">As ações são aplicadas pelo processo do bot</div></div>
+</div>
+<section class="card"><h3 class="card-title">Módulos</h3><div class="grid-3">${BOT_MODS.map(([k,name,desc])=>html`<div class="mod"><div class="min0"><div class="strong">${name}</div><div class="small muted">${desc}</div></div>${toggleBtn(k,!!S.db.modules[k],'module',name)}</div>`)}</div></section>`;
+}
+function vAudit(){
+  const f=S.ui.auditFilter;
+  const list=S.db.audit.filter(a=>f==='all'||a.category===f);
+  return html`<div class="pill-row">${['all'].concat(AUDIT_CATS).map(c=>html`<button class="pill-btn ${f===c?'active':''}" data-do="audit-filter" data-id="${c}">${c==='all'?'Todos':c}</button>`)}</div>
+<div class="stack-sm">${list.length?list.map(a=>{const open=S.ui.auditOpen===a.id;return html`<div class="audit-item"><button class="audit-head" data-do="audit-open" data-id="${a.id}" aria-expanded="${open?'true':'false'}"><span class="audit-l"><span class="mono xs dim">#${a.id}</span><span class="tag mono xs violet">${a.category}</span><span class="small"><strong>${a.actorName}</strong> · ${a.action}</span></span><span class="xs dim">${dRel(a.createdAt)}</span></button>${open?html`<div class="audit-body"><pre>${JSON.stringify(a.details,null,2)}</pre></div>`:''}</div>`;}):html`<div class="card empty">Nenhum registro encontrado.</div>`}</div>`;
+}
+function vSettings(){
+  const t=S.ui.settingsTab;
+  const tabs=[['appearance','Aparência'],['notifications','Notificações'],['data','Dados'],['access','Acesso']];
+  let panel;
+  if(t==='notifications')panel=html`<h3 class="card-title">Notificações</h3><div class="setting"><div class="min0"><div class="strong">Confirmações de ação</div><div class="small muted">Mostrar aviso ao concluir uma ação no painel.</div></div>${toggleBtn('notifyActions',!!prefs.notifyActions,'pref','Confirmações de ação')}</div>`;
+  else if(t==='data')panel=html`<h3 class="card-title">Dados</h3><p class="small muted">O backup em JSON reúne cargos, membros, canais, moderação, tickets, logs e módulos. O arquivo contém IDs de usuários, então trate-o como informação interna.</p><div class="btn-row"><button class="btn btn-primary" data-do="export">Exportar backup (JSON)</button><button class="btn btn-ghost" data-do="reload">Recarregar do banco</button></div>`;
+  else if(t==='access')panel=html`<h3 class="card-title">Acesso</h3><div class="kv"><span class="muted">Nome</span><strong>${S.adminName}</strong><span class="muted">E-mail</span><strong>${S.adminEmail||'Login via Discord'}</strong><span class="muted">UID</span><code class="uid">${S.user?S.user.id:''}</code></div><p class="small muted">Administradores são cadastrados diretamente no banco (tabela admins). Este painel não concede acesso.</p><div class="btn-row"><button class="btn btn-danger" data-do="logout">Encerrar sessão</button></div>`;
+  else panel=html`<h3 class="card-title">Aparência</h3><div class="grid-2"><label class="field"><span class="label">Nome do painel</span><input class="input" id="cfg-panel" maxlength="40" value="${prefs.panelName}"></label><label class="field"><span class="label">Nome do servidor</span><input class="input" id="cfg-server" maxlength="60" value="${prefs.serverName}"></label></div><div class="btn-row"><button class="btn btn-primary" data-do="save-prefs">Salvar preferências</button></div>`;
+  return html`<div class="settings-grid"><nav class="settings-nav">${tabs.map(([id,label])=>html`<button class="nav-btn ${t===id?'active':''}" data-do="settings-tab" data-id="${id}">${label}</button>`)}</nav><section class="card stack">${panel}</section></div>`;
+}
+function drawerMember(m){
+  const hist=S.cache.history[m.id];
+  return html`<div class="backdrop end" data-do="overlay-close"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Perfil do membro">
+<div class="drawer-head"><h3 class="drawer-t">Perfil do membro</h3><button class="icon-btn" data-do="close-drawer" aria-label="Fechar">${I.close}</button></div>
+<div class="profile"><div class="avatar xl" style="background:${gradFor(m.id)}">${m.avatar}</div><div class="min0"><div class="xl">${m.name}</div><div class="mono xs muted">${m.id}</div><div class="small dim">${m.tag} · entrou em ${dDate(m.joinedAt)}</div></div></div>
+<div class="stack-sm"><div class="label">Cargos</div><div class="chips">${S.db.roles.map(r=>{const on=m.roles.includes(r.id);return html`<button class="chip-btn ${on?'on':''}" style="${on?roleStyle(r.color):''}" data-do="toggle-role" data-id="${r.id}" data-m="${m.id}" aria-pressed="${on?'true':'false'}">${on?I.check:''}<span>${r.name}</span></button>`;})}</div></div>
+<div class="stack-sm"><div class="label">Ações de moderação</div><div class="btn-row"><button class="btn btn-ghost btn-sm" data-do="punish" data-id="${m.id}" data-v="Timeout">Timeout</button><button class="btn btn-ghost btn-sm" data-do="punish" data-id="${m.id}" data-v="Expulsar">Expulsar</button><button class="btn btn-danger btn-sm" data-do="punish" data-id="${m.id}" data-v="Banir">Banir</button></div></div>
+<div class="stack-sm"><div class="label">Histórico</div>${hist===undefined?html`<p class="small dim">Carregando histórico...</p>`:hist.length?hist.map(h=>html`<div class="hist"><div class="row-between"><span class="tag xs violet">${h.type}</span><span class="xs dim">${dDT(h.occurred_at)}</span></div><div class="small">${h.description}</div></div>`):html`<p class="small dim">Nenhuma ocorrência registrada.</p>`}</div>
+</aside></div>`;
+}
+function drawerTicket(t){
+  const msgs=S.cache.messages[t.id];
+  return html`<div class="backdrop end" data-do="overlay-close"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Ticket">
+<div class="drawer-head"><div class="min0"><span class="mono xs violet">${tkt(t.id)}</span><h3 class="drawer-t">${t.title}</h3><div class="small dim">${t.userName} · ${t.category} · ${t.priority}</div></div><button class="icon-btn" data-do="close-drawer" aria-label="Fechar">${I.close}</button></div>
+<div class="pill-row">${TICKET_STATUS.map(s=>html`<button class="pill-btn ${t.status===s?'active':''}" data-do="ticket-status" data-id="${t.id}" data-v="${s}">${s}</button>`)}</div>
+<div class="chat">${msgs===undefined?html`<p class="small dim">Carregando mensagens...</p>`:msgs.length?msgs.map(x=>html`<div class="bubble ${x.sender_kind==='staff'?'staff':''}"><div class="row-between xs"><strong>${x.sender_name}</strong><span class="dim">${dDT(x.created_at)}</span></div><div class="bubble-body">${x.body}</div></div>`):html`<p class="small dim">Sem mensagens.</p>`}</div>
+<form id="ticket-reply" class="reply" data-id="${t.id}" autocomplete="off"><input class="input" id="ticket-body" name="body" maxlength="1500" placeholder="Responder ao ticket" required><button class="btn btn-primary" type="submit">Enviar</button></form>
+</aside></div>`;
+}
+function mRole(r){
+  return html`<div class="backdrop" data-do="overlay-close"><form class="modal" id="role-form" role="dialog" aria-modal="true" aria-label="Cargo">
+<h3 class="modal-title">${r?'Editar cargo':'Criar cargo'}</h3>
+<div class="row-gap"><input class="input grow" name="name" maxlength="60" required placeholder="Nome do cargo" value="${r?r.name:''}" autocomplete="off"><input class="color-in" type="color" name="color" value="${r?r.color:'#8b5cf6'}" aria-label="Cor do cargo"></div>
+<div class="perm-grid">${PERMS.map(p=>html`<label class="perm"><input type="checkbox" name="perm_${p}" ${r&&r.perms.includes(p)?'checked':''}><span>${p}</span></label>`)}</div>
+<div class="modal-actions"><button type="button" class="btn btn-ghost" data-do="close-modal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
+</form></div>`;
+}
+function mChannel(c){
+  return html`<div class="backdrop" data-do="overlay-close"><form class="modal" id="channel-form" role="dialog" aria-modal="true" aria-label="Canal">
+<h3 class="modal-title">${c?'Editar canal':'Criar canal'}</h3>
+<label class="field"><span class="label">Nome</span><input class="input" name="name" maxlength="100" required value="${c?c.name:''}" autocomplete="off"></label>
+<div class="grid-2"><label class="field"><span class="label">Tipo</span><select class="select" name="type">${CH_TYPES.map(([v,l])=>html`<option value="${v}" ${((c?c.type:'text')===v)?'selected':''}>${l}</option>`)}</select></label>
+<label class="field"><span class="label">Categoria</span><select class="select" name="category"><option value="">Sem categoria</option>${S.db.cats.map(k=>html`<option value="${k.id}" ${c&&c.categoryId===k.id?'selected':''}>${k.name}</option>`)}</select></label></div>
+<label class="field"><span class="label">Descrição</span><input class="input" name="topic" maxlength="200" value="${c?c.topic:''}" autocomplete="off"></label>
+<div class="modal-actions"><button type="button" class="btn btn-ghost" data-do="close-modal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
+</form></div>`;
+}
+function mPunish(){
+  return html`<div class="backdrop" data-do="overlay-close"><form class="modal" id="punish-form" role="dialog" aria-modal="true" aria-label="Registrar punição">
+<h3 class="modal-title">Registrar punição</h3>
+<label class="field"><span class="label">Usuário (nome ou ID)</span><input class="input" name="target" maxlength="80" required autocomplete="off"></label>
+<label class="field"><span class="label">Tipo</span><select class="select" name="type">${Object.keys(PUN).map(t=>html`<option value="${t}">${t}</option>`)}</select></label>
+<label class="field"><span class="label">Motivo</span><textarea class="textarea" name="reason" maxlength="500" required></textarea></label>
+<div class="modal-actions"><button type="button" class="btn btn-ghost" data-do="close-modal">Cancelar</button><button class="btn btn-danger" type="submit">Aplicar</button></div>
+</form></div>`;
+}
+function mConfirm(m){
+  return html`<div class="backdrop" data-do="overlay-close"><div class="modal modal-danger" role="alertdialog" aria-modal="true" aria-label="${m.title}">
+<h3 class="modal-title">${m.title}</h3><p class="small muted">${m.body}</p>
+${m.needsReason?html`<input class="input" id="confirm-reason" maxlength="500" placeholder="Motivo (obrigatório)" autocomplete="off">`:''}
+<div class="modal-actions"><button class="btn btn-ghost" data-do="close-modal">Cancelar</button><button class="btn btn-danger" data-do="confirm-ok">Confirmar</button></div>
+</div></div>`;
+}
+function modalView(m){
+  if(m.kind==='role')return mRole(m.role);
+  if(m.kind==='channel')return mChannel(m.channel);
+  if(m.kind==='punish')return mPunish();
+  if(m.kind==='confirm')return mConfirm(m);
+  return '';
+}
+function renderOverlay(){
+  const root=$('overlay-root');
+  if(S.drawer==='member'){
+    const m=S.db.memberMap.get(S.selMember);
+    if(!m){S.drawer=null;S.selMember=null;root.innerHTML='';return;}
+    root.innerHTML=fmt(drawerMember(m));
+  }else if(S.drawer==='ticket'){
+    const t=S.db.tickets.find(x=>x.id===S.selTicket);
+    if(!t){S.drawer=null;S.selTicket=null;root.innerHTML='';return;}
+    root.innerHTML=fmt(drawerTicket(t));
+    const c=root.querySelector('.chat');
+    if(c)c.scrollTop=c.scrollHeight;
+  }else if(S.modal){
+    root.innerHTML=fmt(modalView(S.modal));
+  }else{
+    root.innerHTML='';
+    return;
+  }
+  if(S.focusModal){
+    S.focusModal=false;
+    const f=root.querySelector('input,select,textarea,button');
+    if(f)f.focus();
+  }
+}
+function captureFocus(){
+  const el=document.activeElement;
+  if(!el||!el.id||!/^(INPUT|TEXTAREA)$/.test(el.tagName))return null;
+  return {id:el.id,start:el.selectionStart,end:el.selectionEnd};
+}
+function restoreFocus(f){
+  if(!f)return;
+  const el=$(f.id);
+  if(!el)return;
+  el.focus();
+  try{el.setSelectionRange(f.start,f.end);}catch(_){}
+}
+function render(){
+  const focus=captureFocus();
+  if(S.screen==='app'){
+    $('app').innerHTML=fmt(viewApp());
+    renderOverlay();
+  }else{
+    $('app').innerHTML=fmt(S.screen==='login'?viewLogin():viewBoot());
+    $('overlay-root').innerHTML='';
+  }
+  restoreFocus(focus);
+}
+function openModal(m){S.drawer=null;S.selMember=null;S.selTicket=null;S.modal=m;S.focusModal=true;render();}
+function closeOverlays(){S.drawer=null;S.selMember=null;S.selTicket=null;S.modal=null;render();}
+function openPunish(memberId,v){
+  const m=S.db.memberMap.get(memberId);
+  const type={Timeout:'Timeout',Expulsar:'Expulsão',Banir:'Banimento'}[v];
+  if(!m||!type)return;
+  openModal({kind:'confirm',action:'punish',type,memberId:m.id,label:m.name,title:'Confirmar '+type,body:type+' em '+m.name+'. O motivo fica registrado no log de moderação.',needsReason:true});
+}
+function runConfirm(){
+  const m=S.modal;
+  if(!m||m.kind!=='confirm')return;
+  const el=$('confirm-reason');
+  const reason=clamp(el?el.value:'',500);
+  if(m.needsReason&&!reason){toast('Informe o motivo da ação.','warn');if(el)el.focus();return;}
+  if(m.action==='role-delete')return run(()=>doRoleDelete(m.id),'Cargo excluído.');
+  if(m.action==='channel-delete')return run(()=>doChannelDelete(m.id),'Canal excluído.');
+  if(m.action==='punish')return run(()=>applyPunishment(m.type,m.memberId,m.label,reason),'Punição registrada.');
+}
+function onClick(e){
+  const el=e.target.closest('[data-do]');
+  if(!el)return;
+  const d=el.dataset.do,id=el.dataset.id;
+  switch(d){
+    case 'nav':S.tab=id;S.mobile=false;render();break;
+    case 'open-nav':S.mobile=true;render();break;
+    case 'close-nav':S.mobile=false;render();break;
+    case 'logout':sb.auth.signOut();break;
+    case 'discord-login':onDiscordLogin();break;
+    case 'reload':run(()=>reload(['core','mod','tickets','audit','modules']),'Dados atualizados.');break;
+    case 'dismiss-err':S.loadError='';render();break;
+    case 'more-members':S.ui.membersLimit+=150;render();break;
+    case 'member':S.drawer='member';S.selMember=id;S.modal=null;render();loadHistory(id);break;
+    case 'toggle-role':run(()=>doToggleRole(el.dataset.m,id),'Cargo atualizado.');break;
+    case 'punish':openPunish(id,el.dataset.v);break;
+    case 'role-new':openModal({kind:'role',role:null});break;
+    case 'role-edit':openModal({kind:'role',role:S.db.roleMap.get(id)||null});break;
+    case 'role-del':{const r=S.db.roleMap.get(id);if(r)openModal({kind:'confirm',action:'role-delete',id:r.id,label:r.name,title:'Excluir cargo',body:'O cargo '+r.name+' será removido de todos os membros.',needsReason:false});break;}
+    case 'chan-new':openModal({kind:'channel',channel:null});break;
+    case 'chan-edit':openModal({kind:'channel',channel:S.db.chById.get(id)||null});break;
+    case 'chan-del':{const c=S.db.chById.get(id);if(c)openModal({kind:'confirm',action:'channel-delete',id:c.id,label:c.name,title:'Excluir '+(c.type==='category'?'categoria':'canal'),body:'Excluir '+c.name+'. Canais dentro de uma categoria ficam sem categoria.',needsReason:false});break;}
+    case 'mod-new':openModal({kind:'punish'});break;
+    case 'ticket':S.drawer='ticket';S.selTicket=id;S.modal=null;render();loadMessages(id);break;
+    case 'ticket-status':run(()=>doTicketStatus(id,el.dataset.v),'Status atualizado.');break;
+    case 'ticket-filter':S.ui.ticketFilter=id;render();break;
+    case 'audit-filter':S.ui.auditFilter=id;render();break;
+    case 'audit-open':S.ui.auditOpen=S.ui.auditOpen===id?null:id;render();break;
+    case 'module':run(()=>doToggleModule(id),'Módulo atualizado.');break;
+    case 'embed-send':run(doSendEmbed,'Anúncio preparado para envio.');break;
+    case 'settings-tab':S.ui.settingsTab=id;render();break;
+    case 'pref':prefs[id]=!prefs[id];savePrefs();render();break;
+    case 'save-prefs':savePrefsFromForm();break;
+    case 'export':doExport();break;
+    case 'confirm-ok':runConfirm();break;
+    case 'close-modal':S.modal=null;render();break;
+    case 'close-drawer':closeOverlays();break;
+    case 'overlay-close':if(e.target===el)closeOverlays();break;
+  }
+}
+function onSubmit(e){
+  const f=e.target;
+  e.preventDefault();
+  if(f.id==='login-form'){onEmailLogin(f);return;}
+  if(f.id==='role-form'){run(()=>doRoleSave(new FormData(f)),'Cargo salvo.');return;}
+  if(f.id==='channel-form'){run(()=>doChannelSave(new FormData(f)),'Canal salvo.');return;}
+  if(f.id==='punish-form'){
+    const fd=new FormData(f);
+    const target=clamp(fd.get('target'),80),type=String(fd.get('type')||''),reason=clamp(fd.get('reason'),500);
+    if(!target||!reason){toast('Preencha o usuário e o motivo.','warn');return;}
+    const hit=S.db.memberAll.find(x=>x.id===target||x.name.toLowerCase()===target.toLowerCase());
+    run(()=>applyPunishment(type,hit?hit.id:null,hit?hit.name:target,reason),'Punição registrada.');
+    return;
+  }
+  if(f.id==='ticket-reply'){
+    const body=clamp(new FormData(f).get('body'),1500);
+    if(!body){toast('Digite uma resposta.','warn');return;}
+    run(()=>doTicketReply(f.dataset.id,body),'Resposta enviada.');
+  }
+}
+function onInput(e){
+  const t=e.target;
+  if(t.id==='member-search'){S.ui.memberSearch=t.value;S.ui.membersLimit=150;render();return;}
+  if(t.id==='role-search'){S.ui.roleSearch=t.value;render();return;}
+  if(t.id==='mod-search'){S.ui.modSearch=t.value;render();return;}
+  if(t.dataset&&t.dataset.ef){
+    const k=t.dataset.ef;
+    S.embed[k]=t.value;
+    if(k==='color'&&HEX.test(t.value))document.querySelectorAll('[data-ef="color"]').forEach(x=>{if(x!==t)x.value=t.value;});
+    renderPreview();
+  }
+}
+function onChange(e){
+  const t=e.target;
+  if(t.id==='member-role'){S.ui.memberRole=t.value;S.ui.membersLimit=150;render();return;}
+  if(t.id==='mod-type'){S.ui.modType=t.value;render();return;}
+  if(t.id==='embed-channel'){S.embed.channel=t.value;renderPreview();return;}
+}
+function onKey(e){
+  if(e.key==='Escape'&&(S.modal||S.drawer)){closeOverlays();return;}
+  if(e.key==='Enter'&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.do){e.preventDefault();e.target.click();}
+}
+function onImgError(e){
+  const t=e.target;
+  if(t&&t.tagName==='IMG'&&t.hasAttribute('data-brand')&&!t.dataset.fb){t.dataset.fb='1';t.src=FALLBACK;}
+}
+function bumpActivity(){S.lastActivity=Date.now();}
+['pointerdown','keydown','touchstart','scroll'].forEach(ev=>window.addEventListener(ev,bumpActivity,{passive:true,capture:true}));
+setInterval(()=>{if(S.user&&Date.now()-S.lastActivity>CFG.idleMs){S.notice='Sua sessão foi encerrada por inatividade.';sb.auth.signOut();}},15000);
+setInterval(()=>{const a=document.activeElement;const typing=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(S.user&&S.loaded&&!S.modal&&!S.drawer&&!S.busy&&!typing&&document.visibilityState==='visible')reload(['core','mod','tickets','audit','modules']);},CFG.refreshMs);
+function start(){
+  if(window.top!==window.self)document.body.classList.add('framed');
+  document.addEventListener('click',onClick);
+  document.addEventListener('submit',onSubmit);
+  document.addEventListener('input',onInput);
+  document.addEventListener('change',onChange);
+  document.addEventListener('keydown',onKey);
+  document.addEventListener('error',onImgError,true);
+  if(!window.supabase||typeof window.supabase.createClient!=='function'){
+    $('app').innerHTML=fmt(html`<div class="boot"><p class="muted">Não foi possível carregar o módulo de autenticação. Verifique a conexão e recarregue a página.</p></div>`);
+    return;
+  }
+  sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((event,session)=>{
+    setTimeout(()=>{
+      if(!session){
+        if(S.user)resetSession();
+        S.screen='login';
+        render();
+        return;
       }
-    ];
-
-    const INITIAL_AUDIT_LOGS = [
-      { id: 'AUD-901', admin: 'Kaelen.dev', type: 'Cargos', action: 'Atualizou permissões de Moderador Sênior', time: 'Hoje, 20:15', diff: { antes: { MANAGE_MESSAGES: false }, depois: { MANAGE_MESSAGES: true } } },
-      { id: 'AUD-900', admin: 'Nyra Silva', type: 'Canais', action: 'Criou canal #suporte-rapido', time: 'Hoje, 18:40', diff: { tipo: 'support', categoria: 'COMUNIDADE' } },
-      { id: 'AUD-899', admin: 'Kaelen.dev', type: 'Punições', action: 'Baniu DarkSpammer#0012', time: 'Hoje, 19:42', diff: { motivo: 'Links maliciosos', deleteMessageSeconds: 604800 } },
-      { id: 'AUD-898', admin: 'NEXUS Bot', type: 'Mensagens', action: 'Enviou anúncio oficial em #anuncios-oficiais', time: 'Ontem, 21:00', diff: { embedTitle: 'Atualização v2.4', color: '#8b5cf6' } },
-      { id: 'AUD-897', admin: 'Nyra Silva', type: 'Configurações', action: 'Ativou módulo Anti-Raid', time: 'Ontem, 16:22', diff: { antiRaid: { threshold: '10 joins / 15s', enabled: true } } }
-    ];
-
-    const CHART_DATA = [
-      { day: 'Seg', msgs: 4200, joins: 64 },
-      { day: 'Ter', msgs: 5100, joins: 82 },
-      { day: 'Qua', msgs: 4800, joins: 71 },
-      { day: 'Qui', msgs: 6400, joins: 112 },
-      { day: 'Sex', msgs: 7900, joins: 145 },
-      { day: 'Sáb', msgs: 8600, joins: 168 },
-      { day: 'Dom', msgs: 7100, joins: 130 }
-    ];
-
-    const STATUS_DOT = {
-      online: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]',
-      idle: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]',
-      dnd: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.7)]',
-      offline: 'bg-zinc-500'
-    };
-
-    const ALL_PERMISSIONS = [
-      'ADMINISTRATOR',
-      'MANAGE_GUILD',
-      'BAN_MEMBERS',
-      'KICK_MEMBERS',
-      'MODERATE_MEMBERS',
-      'MANAGE_ROLES',
-      'MANAGE_CHANNELS',
-      'MANAGE_MESSAGES',
-      'MANAGE_THREADS',
-      'EMBED_LINKS',
-      'ATTACH_FILES',
-      'SEND_MESSAGES'
-    ];
-
-    function App() {
-      const [isAuthenticated, setIsAuthenticated] = useState(false);
-      const [activeTab, setActiveTab] = useState('dashboard');
-      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-      const [toasts, setToasts] = useState([]);
-
-      const [roles, setRoles] = useState(INITIAL_ROLES);
-      const [members, setMembers] = useState(INITIAL_MEMBERS);
-      const [channels, setChannels] = useState(INITIAL_CHANNELS);
-      const [modLogs, setModLogs] = useState(INITIAL_MOD_LOGS);
-      const [tickets, setTickets] = useState(INITIAL_TICKETS);
-      const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS);
-
-      const [memberSearch, setMemberSearch] = useState('');
-      const [memberRoleFilter, setMemberRoleFilter] = useState('all');
-      const [selectedMember, setSelectedMember] = useState(null);
-
-      const [roleSearch, setRoleSearch] = useState('');
-      const [roleModalOpen, setRoleModalOpen] = useState(false);
-      const [editingRole, setEditingRole] = useState(null);
-
-      const [channelModalOpen, setChannelModalOpen] = useState(false);
-      const [editingChannel, setEditingChannel] = useState(null);
-
-      const [modSearch, setModSearch] = useState('');
-      const [modTypeFilter, setModTypeFilter] = useState('all');
-      const [newModModalOpen, setNewModModalOpen] = useState(false);
-
-      const [ticketFilter, setTicketFilter] = useState('all');
-      const [selectedTicket, setSelectedTicket] = useState(null);
-      const [ticketReply, setTicketReply] = useState('');
-
-      const [auditFilterType, setAuditFilterType] = useState('all');
-      const [auditExpandedId, setAuditExpandedId] = useState(null);
-
-      const [confirmAction, setConfirmAction] = useState(null);
-      const [confirmReason, setConfirmReason] = useState('');
-
-      const [embedForm, setEmbedForm] = useState({
-        channel: 'anuncios-oficiais',
-        content: '@everyone Nova atualização disponível no servidor!',
-        title: '🚀 NEXUS ADM — Atualização v2.4',
-        description: 'Implementamos novas proteções de **Anti-Raid**, melhoria no sistema de **Tickets** e integração preparada para **OAuth2**.',
-        color: '#8b5cf6',
-        imageUrl: '',
-        footer: 'NEXUS ADM • Sistema Oficial de Administração'
-      });
-
-      const [botModules, setBotModules] = useState({
-        automod: true,
-        tickets: true,
-        welcome: true,
-        logs: true,
-        antiraid: true
-      });
-
-      const [settingsTab, setSettingsTab] = useState('appearance');
-
-      const addToast = (message, type = 'success') => {
-        const id = Date.now() + Math.random();
-        setToasts(prev => [...prev, { id, message, type }]);
-        setTimeout(() => {
-          setToasts(prev => prev.filter(t => t.id !== id));
-        }, 3500);
-      };
-
-      const pushAudit = (type, action, diff = {}) => {
-        setAuditLogs(prev => [
-          {
-            id: `AUD-${Math.floor(902 + Math.random() * 999)}`,
-            admin: 'Kaelen.dev',
-            type,
-            action,
-            time: 'Agora mesmo',
-            diff
-          },
-          ...prev
-        ]);
-      };
-
-      const navItems = [
-        { id: 'dashboard', label: 'Dashboard Principal', icon: LayoutDashboard },
-        { id: 'members', label: 'Membros', icon: Users },
-        { id: 'roles', label: 'Cargos', icon: Shield },
-        { id: 'channels', label: 'Canais', icon: Hash },
-        { id: 'moderation', label: 'Moderação', icon: Gavel },
-        { id: 'tickets', label: 'Tickets', icon: Ticket, badge: tickets.filter(t => t.status === 'Aberto').length },
-        { id: 'announcements', label: 'Anúncios & Embed', icon: Megaphone },
-        { id: 'bot', label: 'Configuração do Bot', icon: Bot },
-        { id: 'audit', label: 'Logs Administrativos', icon: ScrollText },
-        { id: 'settings', label: 'Configurações', icon: Settings }
-      ];
-
-      const filteredMembers = useMemo(() => {
-        return members.filter(m => {
-          const matchesSearch = m.name.toLowerCase().includes(memberSearch.toLowerCase()) || m.id.includes(memberSearch);
-          const matchesRole = memberRoleFilter === 'all' || m.roles.includes(memberRoleFilter);
-          return matchesSearch && matchesRole;
-        });
-      }, [members, memberSearch, memberRoleFilter]);
-
-      const filteredRoles = useMemo(() => {
-        return roles
-          .filter(r => r.name.toLowerCase().includes(roleSearch.toLowerCase()))
-          .sort((a, b) => b.position - a.position);
-      }, [roles, roleSearch]);
-
-      const filteredModLogs = useMemo(() => {
-        return modLogs.filter(l => {
-          const matchSearch = l.target.toLowerCase().includes(modSearch.toLowerCase()) || l.reason.toLowerCase().includes(modSearch.toLowerCase()) || l.id.toLowerCase().includes(modSearch.toLowerCase());
-          const matchType = modTypeFilter === 'all' || l.type === modTypeFilter;
-          return matchSearch && matchType;
-        });
-      }, [modLogs, modSearch, modTypeFilter]);
-
-      const filteredTickets = useMemo(() => {
-        return tickets.filter(t => ticketFilter === 'all' || t.status === ticketFilter);
-      }, [tickets, ticketFilter]);
-
-      const filteredAuditLogs = useMemo(() => {
-        return auditLogs.filter(a => auditFilterType === 'all' || a.type === auditFilterType);
-      }, [auditLogs, auditFilterType]);
-
-      const executeConfirmAction = () => {
-        if (!confirmAction) return;
-        const { actionType, target, payload } = confirmAction;
-
-        if (['Timeout', 'Expulsar', 'Banir', 'Desbanir'].includes(actionType)) {
-          const reason = confirmReason.trim() || 'Ação administrativa sem motivo especificado';
-          const newLog = {
-            id: `MOD-${Math.floor(4100 + Math.random() * 800)}`,
-            type: actionType === 'Expulsar' ? 'Expulsão' : actionType === 'Banir' ? 'Banimento' : actionType,
-            target: target.name,
-            targetId: target.id,
-            mod: 'Kaelen.dev',
-            reason,
-            date: 'Agora mesmo',
-            status: actionType === 'Desbanir' ? 'Revogado' : 'Ativo'
-          };
-          setModLogs(prev => [newLog, ...prev]);
-          if (actionType === 'Expulsar' || actionType === 'Banir') {
-            setMembers(prev => prev.filter(m => m.id !== target.id));
-            if (selectedMember?.id === target.id) setSelectedMember(null);
-          }
-          pushAudit('Punições', `${actionType} aplicado em ${target.name}`, { motivo: reason, targetId: target.id });
-          addToast(`${actionType} executado em ${target.name}`, actionType === 'Desbanir' ? 'success' : 'warning');
-        } else if (actionType === 'Excluir Cargo') {
-          setRoles(prev => prev.filter(r => r.id !== payload.id));
-          pushAudit('Cargos', `Excluiu o cargo ${payload.name}`, { roleId: payload.id });
-          addToast(`Cargo "${payload.name}" excluído.`);
-        } else if (actionType === 'Excluir Canal') {
-          setChannels(prev => prev.filter(c => c.id !== payload.id));
-          pushAudit('Canais', `Excluiu o canal #${payload.name}`, { channelId: payload.id });
-          addToast(`Canal "#${payload.name}" removido.`);
-        }
-
-        setConfirmAction(null);
-        setConfirmReason('');
-      };
-
-      const toggleMemberRole = (memberId, roleId) => {
-        setMembers(prev => prev.map(m => {
-          if (m.id !== memberId) return m;
-          const hasRole = m.roles.includes(roleId);
-          const nextRoles = hasRole ? m.roles.filter(r => r !== roleId) : [...m.roles, roleId];
-          const updated = { ...m, roles: nextRoles };
-          if (selectedMember?.id === memberId) setSelectedMember(updated);
-          const roleObj = roles.find(r => r.id === roleId);
-          pushAudit('Cargos', `${hasRole ? 'Removeu' : 'Aplicou'} cargo ${roleObj?.name} em ${m.name}`);
-          addToast(`Cargo ${hasRole ? 'removido de' : 'aplicado em'} ${m.name}`);
-          return updated;
-        }));
-      };
-
-      const handleSaveRole = (e) => {
-        e.preventDefault();
-        const form = new FormData(e.target);
-        const name = form.get('name').trim();
-        const color = form.get('color');
-        const perms = ALL_PERMISSIONS.filter(p => form.get(`perm_${p}`) === 'on');
-        if (!name) return;
-
-        if (editingRole) {
-          setRoles(prev => prev.map(r => r.id === editingRole.id ? { ...r, name, color, perms } : r));
-          pushAudit('Cargos', `Editou o cargo ${name}`, { color, permsCount: perms.length });
-          addToast(`Cargo "${name}" atualizado.`);
-        } else {
-          const newRole = { id: `r${Date.now()}`, name, color, members: 0, position: roles.length + 1, perms };
-          setRoles(prev => [newRole, ...prev]);
-          pushAudit('Cargos', `Criou o cargo ${name}`, { color, permsCount: perms.length });
-          addToast(`Cargo "${name}" criado.`);
-        }
-        setRoleModalOpen(false);
-        setEditingRole(null);
-      };
-
-      const handleSaveChannel = (e) => {
-        e.preventDefault();
-        const form = new FormData(e.target);
-        const name = form.get('name').trim();
-        const type = form.get('type');
-        const category = form.get('category');
-        const topic = form.get('topic').trim();
-        if (!name) return;
-
-        if (editingChannel) {
-          setChannels(prev => prev.map(c => c.id === editingChannel.id ? { ...c, name, type, category, topic } : c));
-          pushAudit('Canais', `Atualizou o canal #${name}`, { type, category });
-          addToast(`Canal "${name}" atualizado.`);
-        } else {
-          setChannels(prev => [...prev, { id: `c${Date.now()}`, name, type, category, topic, members: 0 }]);
-          pushAudit('Canais', `Criou o canal #${name}`, { type, category });
-          addToast(`Canal "${name}" criado.`);
-        }
-        setChannelModalOpen(false);
-        setEditingChannel(null);
-      };
-
-      const handleCreateManualMod = (e) => {
-        e.preventDefault();
-        const form = new FormData(e.target);
-        const target = form.get('target').trim();
-        const type = form.get('type');
-        const reason = form.get('reason').trim();
-        if (!target || !reason) return;
-        setModLogs(prev => [{
-          id: `MOD-${Math.floor(4100 + Math.random() * 800)}`,
-          type,
-          target,
-          targetId: String(Math.floor(100000000000000000 + Math.random() * 899999999999999999)),
-          mod: 'Kaelen.dev',
-          reason,
-          date: 'Agora mesmo',
-          status: 'Ativo'
-        }, ...prev]);
-        pushAudit('Punições', `Registrou ${type} manual para ${target}`, { reason });
-        addToast(`Ocorrência registrada para ${target}`);
-        setNewModModalOpen(false);
-      };
-
-      const handleSendTicketReply = (e) => {
-        e.preventDefault();
-        if (!ticketReply.trim() || !selectedTicket) return;
-        const msg = { sender: 'Kaelen.dev (Staff)', time: 'Agora', text: ticketReply.trim() };
-        setTickets(prev => prev.map(t => t.id === selectedTicket.id ? { ...t, messages: [...t.messages, msg] } : t));
-        setSelectedTicket(prev => ({ ...prev, messages: [...prev.messages, msg] }));
-        setTicketReply('');
-        addToast('Resposta enviada ao ticket.');
-      };
-
-      const updateTicketStatus = (ticketId, status) => {
-        setTickets(prev => prev.map(t => t.id === ticketId ? { ...t, status, staff: t.staff === 'Não atribuído' ? 'Kaelen.dev' : t.staff } : t));
-        if (selectedTicket?.id === ticketId) {
-          setSelectedTicket(prev => ({ ...prev, status, staff: prev.staff === 'Não atribuído' ? 'Kaelen.dev' : prev.staff }));
-        }
-        addToast(`Ticket ${ticketId} marcado como "${status}".`);
-      };
-
-      const handleSendEmbed = () => {
-        pushAudit('Mensagens', `Enviou embed em #${embedForm.channel}`, { title: embedForm.title, color: embedForm.color });
-        addToast(`Anúncio enviado para #${embedForm.channel} (pronto para webhook/bot real).`);
-      };
-
-      if (!isAuthenticated) {
-        return (
-          <div className="min-h-screen bg-[#09090b] text-white flex items-center justify-center p-4 relative overflow-hidden font-sans selection:bg-purple-500/30 selection:text-white">
-            <div className="pointer-events-none absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-purple-600/20 blur-[120px]" />
-            <div className="pointer-events-none absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full bg-red-600/15 blur-[120px]" />
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
-
-            <div className="relative z-10 w-full max-w-md bg-[#111114]/80 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-8 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
-              <div className="flex flex-col items-center text-center">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-500 via-purple-600 to-indigo-600 p-[1px] shadow-[0_0_32px_rgba(139,92,246,0.45)] mb-5">
-                  <div className="w-full h-full rounded-[15px] bg-[#0d0d10] flex items-center justify-center">
-                    <DiscordLogo className="w-8 h-8 text-white" />
-                  </div>
-                </div>
-
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/25 text-purple-300 text-xs font-medium mb-4">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Plataforma SaaS Premium
-                </div>
-
-                <h1 className="text-3xl font-bold tracking-tight text-white">
-                  NEXUS <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-purple-400">ADM</span>
-                </h1>
-                <p className="text-zinc-400 text-sm mt-2 leading-relaxed">
-                  Central avançada de administração, moderação, tickets, auditoria e automação para servidores Discord.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2.5 my-6">
-                {[
-                  { icon: Shield, label: 'OAuth2 Seguro' },
-                  { icon: Activity, label: 'Logs em Tempo Real' },
-                  { icon: Bot, label: 'Integração Bot' }
-                ].map((item, i) => (
-                  <div key={i} className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-center">
-                    <item.icon className="w-4 h-4 text-purple-400" />
-                    <span className="text-[11px] text-zinc-300 font-medium">{item.label}</span>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                onClick={() => {
-                  setIsAuthenticated(true);
-                  addToast('Sessão iniciada em modo demonstrativo (configure OAuth2 para produção).', 'info');
-                }}
-                className="w-full py-3.5 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] active:scale-[0.99] transition-all text-white font-semibold flex items-center justify-center gap-3 shadow-[0_0_24px_rgba(88,101,242,0.4)] cursor-pointer"
-              >
-                <DiscordLogo className="w-5 h-5" />
-                Continuar com Discord
-              </button>
-
-              <div className="mt-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-2.5 text-left">
-                <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-amber-200/90 leading-relaxed">
-                  <strong className="text-amber-300">Modo Demonstração Ativo:</strong> A estrutura está pronta para{' '}
-                  <code className="font-mono bg-black/40 px-1 rounded">DISCORD_CLIENT_ID</code> e callback OAuth2 no backend. Clique acima para explorar o painel interativo completo.
-                </p>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      const maxMsgs = Math.max(...CHART_DATA.map(d => d.msgs));
-
-      return (
-        <div className="min-h-screen bg-[#09090b] text-zinc-100 flex font-sans selection:bg-purple-500/30 selection:text-white overflow-x-hidden">
-          <div className="pointer-events-none fixed top-0 left-1/4 w-[600px] h-[300px] bg-purple-600/10 blur-[120px] rounded-full" />
-          <div className="pointer-events-none fixed bottom-0 right-1/4 w-[500px] h-[300px] bg-red-600/10 blur-[120px] rounded-full" />
-
-          {mobileMenuOpen && (
-            <div
-              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-          )}
-
-          <aside className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#111114]/95 backdrop-blur-xl border-r border-white/[0.07] flex flex-col transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-            <div className="p-5 flex items-center justify-between border-b border-white/[0.06]">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center shadow-[0_0_16px_rgba(139,92,246,0.4)]">
-                  <DiscordLogo className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h2 className="font-bold text-sm tracking-tight text-white">NEXUS <span className="text-red-400">ADM</span></h2>
-                  <p className="text-[11px] text-zinc-500 font-mono">v2.4 • SaaS</p>
-                </div>
-              </div>
-              <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden text-zinc-400 hover:text-white p-1">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-              {navItems.map(item => {
-                const Icon = item.icon;
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
-                      active
-                        ? 'bg-gradient-to-r from-purple-600/20 to-red-500/10 text-white border border-purple-500/30 shadow-[inset_0_0_12px_rgba(139,92,246,0.15)]'
-                        : 'text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-transparent'
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 ${active ? 'text-purple-400' : 'text-zinc-500'}`} />
-                      {item.label}
-                    </span>
-                    {item.badge > 0 && (
-                      <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="p-3 border-t border-white/[0.06]">
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center text-xs font-bold">
-                    KD
-                  </div>
-                  <div className="leading-tight">
-                    <p className="text-xs font-semibold text-white">Kaelen.dev</p>
-                    <p className="text-[10px] text-emerald-400">Fundador • Online</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => { setIsAuthenticated(false); addToast('Sessão encerrada.', 'info'); }}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-                  title="Sair"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </aside>
-
-          <div className="flex-1 flex flex-col min-w-0 relative z-10">
-            <header className="sticky top-0 z-30 h-16 bg-[#09090b]/80 backdrop-blur-xl border-b border-white/[0.07] px-4 lg:px-6 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <button
-                  onClick={() => setMobileMenuOpen(true)}
-                  className="lg:hidden p-2 rounded-lg bg-white/[0.05] border border-white/[0.08] text-zinc-300"
-                >
-                  <Menu className="w-5 h-5" />
-                </button>
-                <div className="min-w-0">
-                  <h1 className="text-base lg:text-lg font-bold text-white truncate">
-                    {navItems.find(n => n.id === activeTab)?.label}
-                  </h1>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-medium">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  Dados Demonstrativos (API / OAuth2 Pendente)
-                </div>
-                <button
-                  onClick={() => addToast('Sincronização verificada. Configure o backend para dados reais da API do Discord.', 'info')}
-                  className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 transition-colors cursor-pointer"
-                  title="Sincronizar"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </button>
-              </div>
-            </header>
-
-            <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto space-y-6">
-              {activeTab === 'dashboard' && (
-                <div className="space-y-6">
-                  <div className="p-5 rounded-2xl bg-gradient-to-r from-[#18181b] via-[#141418] to-[#1a1325] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
-                    <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 via-purple-600 to-indigo-600 flex items-center justify-center text-xl font-bold shadow-[0_0_24px_rgba(139,92,246,0.35)]">
-                        NX
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-xl font-bold text-white">Nexus Community • Brasil</h2>
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Bot Online (Demo)
-                          </span>
-                        </div>
-                        <p className="text-xs text-zinc-400 font-mono mt-1">ID: 112233445566778899 • Região: South America</p>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setActiveTab('announcements')}
-                        className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer"
-                      >
-                        <Megaphone className="w-4 h-4" />
-                        Novo Anúncio
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    {[
-                      { label: 'Total de Membros', value: '4.820', change: '+124 essa semana', icon: Users, accent: 'from-purple-500/20 to-transparent text-purple-400 border-purple-500/20' },
-                      { label: 'Membros Online', value: '1.284', change: '26,6% ativos agora', icon: Activity, accent: 'from-emerald-500/20 to-transparent text-emerald-400 border-emerald-500/20' },
-                      { label: 'Total de Canais', value: String(channels.length), change: 'Texto, voz e suporte', icon: Hash, accent: 'from-red-500/20 to-transparent text-red-400 border-red-500/20' },
-                      { label: 'Quantidade de Cargos', value: String(roles.length), change: 'Hierarquia sincronizada', icon: Shield, accent: 'from-indigo-500/20 to-transparent text-indigo-400 border-indigo-500/20' }
-                    ].map((stat, idx) => (
-                      <div key={idx} className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-white/[0.15] transition-all relative overflow-hidden group">
-                        <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${stat.accent}`} />
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <p className="text-xs font-medium text-zinc-400">{stat.label}</p>
-                            <h3 className="text-2xl font-bold text-white mt-1.5 tracking-tight">{stat.value}</h3>
-                            <p className="text-[11px] text-zinc-500 mt-1.5 flex items-center gap-1">
-                              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
-                              {stat.change}
-                            </p>
-                          </div>
-                          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06] text-zinc-200 group-hover:scale-105 transition-transform">
-                            <stat.icon className="w-5 h-5" />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2 p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                      <div className="flex items-center justify-between mb-6">
-                        <div>
-                          <h3 className="font-semibold text-white">Atividade do Servidor</h3>
-                          <p className="text-xs text-zinc-400">Volume de mensagens nos últimos 7 dias (demonstrativo)</p>
-                        </div>
-                        <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-purple-300">
-                          44.100 msgs
-                        </span>
-                      </div>
-                      <div className="h-56 flex items-end justify-between gap-2 sm:gap-4 px-2">
-                        {CHART_DATA.map((d, i) => {
-                          const heightPct = Math.round((d.msgs / maxMsgs) * 100);
-                          return (
-                            <div key={i} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
-                              <span className="text-[10px] font-mono text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                                {d.msgs}
-                              </span>
-                              <div className="w-full max-w-[44px] h-full flex items-end bg-white/[0.03] rounded-t-xl overflow-hidden">
-                                <div
-                                  style={{ height: `${heightPct}%` }}
-                                  className="w-full rounded-t-xl bg-gradient-to-t from-red-500/80 via-purple-600/90 to-purple-400 transition-all duration-500 group-hover:brightness-125 shadow-[0_0_20px_rgba(139,92,246,0.3)]"
-                                />
-                              </div>
-                              <span className="text-xs text-zinc-400 font-medium">{d.day}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex flex-col">
-                      <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
-                        <AlertTriangle className="w-4 h-4 text-red-400" />
-                        Alertas Administrativos
-                      </h3>
-                      <div className="space-y-3 flex-1">
-                        {[
-                          { title: 'Pico de entradas detectado', desc: 'Anti-Raid bloqueou 4 contas suspeitas.', tone: 'red' },
-                          { title: 'OAuth2 não configurado', desc: 'Adicione DISCORD_CLIENT_ID no backend.', tone: 'amber' },
-                          { title: 'Ticket urgente aguardando', desc: 'TKT-104 precisa de atendimento.', tone: 'purple' }
-                        ].map((a, i) => (
-                          <div key={i} className={`p-3.5 rounded-xl border ${a.tone === 'red' ? 'bg-red-500/10 border-red-500/20' : a.tone === 'amber' ? 'bg-amber-500/10 border-amber-500/20' : 'bg-purple-500/10 border-purple-500/20'}`}>
-                            <p className="text-xs font-semibold text-white">{a.title}</p>
-                            <p className="text-[11px] text-zinc-300 mt-0.5">{a.desc}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                    <h3 className="font-semibold text-white mb-4">Atividade Recente</h3>
-                    <div className="divide-y divide-white/[0.06]">
-                      {auditLogs.slice(0, 4).map(log => (
-                        <div key={log.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="flex items-center gap-3">
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.06] text-purple-300 border border-white/[0.08]">
-                              {log.type}
-                            </span>
-                            <p className="text-sm text-zinc-200"><strong className="text-white">{log.admin}</strong> {log.action.toLowerCase()}</p>
-                          </div>
-                          <span className="text-xs text-zinc-500">{log.time}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'members' && (
-                <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        value={memberSearch}
-                        onChange={e => setMemberSearch(e.target.value)}
-                        placeholder="Pesquisar membro por nome ou ID..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] focus:border-purple-500/60 focus:outline-none text-sm text-white placeholder-zinc-500"
-                      />
-                    </div>
-                    <select
-                      value={memberRoleFilter}
-                      onChange={e => setMemberRoleFilter(e.target.value)}
-                      className="px-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-zinc-200 focus:outline-none"
-                    >
-                      <option value="all">Todos os cargos</option>
-                      {roles.map(r => (
-                        <option key={r.id} value={r.id}>{r.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="rounded-2xl bg-[#111114]/90 border border-white/[0.08] overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[720px]">
-                      <thead>
-                        <tr className="border-b border-white/[0.08] text-xs text-zinc-400 uppercase tracking-wider">
-                          <th className="py-3.5 px-4">Membro</th>
-                          <th className="py-3.5 px-4">ID</th>
-                          <th className="py-3.5 px-4">Cargos</th>
-                          <th className="py-3.5 px-4">Entrada</th>
-                          <th className="py-3.5 px-4 text-right">Ações</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/[0.05]">
-                        {filteredMembers.map(member => (
-                          <tr key={member.id} className="hover:bg-white/[0.02] transition-colors">
-                            <td className="py-3.5 px-4">
-                              <div className="flex items-center gap-3">
-                                <div className="relative">
-                                  <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${member.color} flex items-center justify-center text-xs font-bold`}>
-                                    {member.avatar}
-                                  </div>
-                                  <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#111114] ${STATUS_DOT[member.status]}`} />
-                                </div>
-                                <div>
-                                  <p className="text-sm font-semibold text-white">{member.name}</p>
-                                  <p className="text-[11px] text-zinc-500">{member.tag}</p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4 font-mono text-xs text-zinc-400">{member.id}</td>
-                            <td className="py-3.5 px-4">
-                              <div className="flex flex-wrap gap-1.5">
-                                {member.roles.map(rid => {
-                                  const r = roles.find(x => x.id === rid);
-                                  if (!r) return null;
-                                  return (
-                                    <span
-                                      key={rid}
-                                      className="px-2 py-0.5 rounded-md text-[11px] font-medium border flex items-center gap-1"
-                                      style={{ backgroundColor: `${r.color}18`, borderColor: `${r.color}44`, color: r.color }}
-                                    >
-                                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: r.color }} />
-                                      {r.name}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4 text-xs text-zinc-400">{member.joinedAt}</td>
-                            <td className="py-3.5 px-4 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <button
-                                  onClick={() => setSelectedMember(member)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-purple-500/20 text-xs text-zinc-200 hover:text-purple-300 border border-white/[0.08] cursor-pointer"
-                                >
-                                  Gerenciar
-                                </button>
-                                <button
-                                  onClick={() => setConfirmAction({ actionType: 'Timeout', target: member })}
-                                  className="p-1.5 rounded-lg hover:bg-amber-500/15 text-zinc-400 hover:text-amber-400 cursor-pointer"
-                                  title="Timeout"
-                                >
-                                  <Clock className="w-4 h-4" />
-                                </button>
-                                <button
-                                  onClick={() => setConfirmAction({ actionType: 'Expulsar', target: member })}
-                                  className="p-1.5 rounded-lg hover:bg-orange-500/15 text-zinc-400 hover:text-orange-400 cursor-pointer"
-                                  title="Expulsar"
-                                >
-                                  <UserMinus className="w-4 h-4" />
-                                </button>
-                                <button
-                                  onClick={() => setConfirmAction({ actionType: 'Banir', target: member })}
-                                  className="p-1.5 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
-                                  title="Banir"
-                                >
-                                  <Ban className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'roles' && (
-                <div className="space-y-5">
-                  <div className="flex flex-col sm:flex-row justify-between gap-3">
-                    <div className="relative flex-1 max-w-md">
-                      <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        value={roleSearch}
-                        onChange={e => setRoleSearch(e.target.value)}
-                        placeholder="Pesquisar cargos..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-purple-500/60"
-                      />
-                    </div>
-                    <button
-                      onClick={() => { setEditingRole(null); setRoleModalOpen(true); }}
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-purple-600 hover:brightness-110 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Criar Cargo
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {filteredRoles.map(role => (
-                      <div key={role.id} className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-white/[0.18] transition-all flex flex-col justify-between gap-4">
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-3">
-                              <span className="w-4 h-4 rounded-full shadow-lg" style={{ backgroundColor: role.color, boxShadow: `0 0 12px ${role.color}88` }} />
-                              <div>
-                                <h3 className="font-bold text-white">{role.name}</h3>
-                                <p className="text-[11px] font-mono text-zinc-500">Hierarquia #{role.position} • {role.members} membros</p>
-                              </div>
-                            </div>
-                            <div className="flex gap-1">
-                              <button
-                                onClick={() => { setEditingRole(role); setRoleModalOpen(true); }}
-                                className="p-1.5 rounded-lg hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
-                              >
-                                <Edit3 className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() => setConfirmAction({ actionType: 'Excluir Cargo', payload: role })}
-                                className="p-1.5 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5 mt-4">
-                            {role.perms.slice(0, 4).map(p => (
-                              <span key={p} className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.06] font-mono text-[10px] text-zinc-300">
-                                {p}
-                              </span>
-                            ))}
-                            {role.perms.length > 4 && (
-                              <span className="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-mono text-[10px]">
-                                +{role.perms.length - 4}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'channels' && (
-                <div className="space-y-5">
-                  <div className="flex justify-between items-center">
-                    <p className="text-sm text-zinc-400">Gerencie categorias, canais de texto, voz, anúncios e suporte.</p>
-                    <button
-                      onClick={() => { setEditingChannel(null); setChannelModalOpen(true); }}
-                      className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Novo Canal
-                    </button>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {channels.map(ch => {
-                      const Icon = ch.type === 'category' ? FolderOpen : ch.type === 'voice' ? Volume2 : ch.type === 'announcement' ? Radio : ch.type === 'support' ? LifeBuoy : Hash;
-                      return (
-                        <div
-                          key={ch.id}
-                          className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                            ch.type === 'category'
-                              ? 'bg-purple-500/10 border-purple-500/25'
-                              : 'bg-[#111114]/90 border-white/[0.07] sm:ml-6'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <Icon className={`w-4 h-4 ${ch.type === 'category' ? 'text-purple-400' : ch.type === 'voice' ? 'text-emerald-400' : ch.type === 'announcement' ? 'text-red-400' : 'text-zinc-400'}`} />
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-semibold text-sm text-white">{ch.name}</span>
-                                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-white/[0.05] text-zinc-400">
-                                  {ch.type}
-                                </span>
-                              </div>
-                              <p className="text-xs text-zinc-500">{ch.topic}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              onClick={() => { setEditingChannel(ch); setChannelModalOpen(true); }}
-                              className="p-2 rounded-lg hover:bg-white/[0.08] text-zinc-400 hover:text-white cursor-pointer"
-                            >
-                              <Edit3 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => setConfirmAction({ actionType: 'Excluir Canal', payload: ch })}
-                              className="p-2 rounded-lg hover:bg-red-500/15 text-zinc-400 hover:text-red-400 cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'moderation' && (
-                <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row gap-3 justify-between">
-                    <div className="flex flex-1 gap-3 flex-col sm:flex-row">
-                      <div className="relative flex-1">
-                        <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          value={modSearch}
-                          onChange={e => setModSearch(e.target.value)}
-                          placeholder="Buscar ocorrência, usuário ou motivo..."
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-white focus:outline-none"
-                        />
-                      </div>
-                      <select
-                        value={modTypeFilter}
-                        onChange={e => setModTypeFilter(e.target.value)}
-                        className="px-4 py-2.5 rounded-xl bg-[#111114] border border-white/[0.08] text-sm text-zinc-200"
-                      >
-                        <option value="all">Todos os tipos</option>
-                        <option value="Advertência">Advertência</option>
-                        <option value="Timeout">Timeout</option>
-                        <option value="Expulsão">Expulsão</option>
-                        <option value="Banimento">Banimento</option>
-                      </select>
-                    </div>
-                    <button
-                      onClick={() => setNewModModalOpen(true)}
-                      className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <ShieldAlert className="w-4 h-4" />
-                      Nova Punição
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    {filteredModLogs.map(log => (
-                      <div key={log.id} className="p-4 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-xs text-zinc-500">{log.id}</span>
-                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
-                              log.type === 'Banimento' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-                              log.type === 'Timeout' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
-                              'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                            }`}>
-                              {log.type}
-                            </span>
-                            <span className="font-semibold text-white text-sm">{log.target}</span>
-                          </div>
-                          <p className="text-xs text-zinc-300">{log.reason}</p>
-                        </div>
-                        <div className="text-left md:text-right text-xs text-zinc-500">
-                          <p>Moderador: <span className="text-zinc-200">{log.mod}</span></p>
-                          <p className="mt-0.5">{log.date}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'tickets' && (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-2">
-                    {['all', 'Aberto', 'Em andamento', 'Encerrado'].map(st => (
-                      <button
-                        key={st}
-                        onClick={() => setTicketFilter(st)}
-                        className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                          ticketFilter === st
-                            ? 'bg-purple-600/25 border-purple-500/50 text-white'
-                            : 'bg-[#111114] border-white/[0.08] text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {st === 'all' ? 'Todos' : st}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {filteredTickets.map(t => (
-                      <div
-                        key={t.id}
-                        onClick={() => setSelectedTicket(t)}
-                        className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] hover:border-purple-500/40 transition-all cursor-pointer space-y-3"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-xs text-zinc-500">{t.id}</span>
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            t.priority === 'Urgente' ? 'bg-red-500/20 text-red-400' :
-                            t.priority === 'Alta' ? 'bg-orange-500/20 text-orange-400' :
-                            'bg-purple-500/20 text-purple-300'
-                          }`}>
-                            {t.priority}
-                          </span>
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-white text-sm">{t.title}</h3>
-                          <p className="text-xs text-zinc-400 mt-1">{t.user} • {t.category}</p>
-                        </div>
-                        <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs">
-                          <span className={t.status === 'Aberto' ? 'text-emerald-400' : t.status === 'Em andamento' ? 'text-amber-400' : 'text-zinc-500'}>
-                            ● {t.status}
-                          </span>
-                          <span className="text-zinc-500">{t.createdAt}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'announcements' && (
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                  <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] space-y-4">
-                    <h3 className="font-semibold text-white flex items-center gap-2">
-                      <Megaphone className="w-4 h-4 text-purple-400" />
-                      Editor de Mensagem & Embed
-                    </h3>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-xs text-zinc-400 block mb-1">Canal de destino</label>
-                        <select
-                          value={embedForm.channel}
-                          onChange={e => setEmbedForm({ ...embedForm, channel: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                        >
-                          {channels.filter(c => c.type === 'text' || c.type === 'announcement').map(c => (
-                            <option key={c.id} value={c.name}>#{c.name}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="text-xs text-zinc-400 block mb-1">Cor lateral do Embed</label>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="color"
-                            value={embedForm.color}
-                            onChange={e => setEmbedForm({ ...embedForm, color: e.target.value })}
-                            className="w-10 h-9 rounded-lg bg-transparent border border-white/[0.1] cursor-pointer"
-                          />
-                          <input
-                            value={embedForm.color}
-                            onChange={e => setEmbedForm({ ...embedForm, color: e.target.value })}
-                            className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] font-mono text-xs text-white"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-xs text-zinc-400 block mb-1">Conteúdo da mensagem (opcional)</label>
-                      <input
-                        value={embedForm.content}
-                        onChange={e => setEmbedForm({ ...embedForm, content: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-zinc-400 block mb-1">Título do Embed</label>
-                      <input
-                        value={embedForm.title}
-                        onChange={e => setEmbedForm({ ...embedForm, title: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-zinc-400 block mb-1">Descrição</label>
-                      <textarea
-                        rows={4}
-                        value={embedForm.description}
-                        onChange={e => setEmbedForm({ ...embedForm, description: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs text-zinc-400 block mb-1">Rodapé (Footer)</label>
-                      <input
-                        value={embedForm.footer}
-                        onChange={e => setEmbedForm({ ...embedForm, footer: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                      />
-                    </div>
-
-                    <button
-                      onClick={handleSendEmbed}
-                      className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-red-500 hover:brightness-110 text-white font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Send className="w-4 h-4" />
-                      Enviar para #{embedForm.channel}
-                    </button>
-                  </div>
-
-                  <div className="p-5 rounded-2xl bg-[#313338] border border-white/[0.08] flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/[0.08]">
-                        <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                          <Hash className="w-3.5 h-3.5 text-zinc-400" />
-                          {embedForm.channel}
-                        </span>
-                        <span className="text-[10px] font-mono text-zinc-400">Pré-visualização Discord</span>
-                      </div>
-
-                      <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-purple-600 flex items-center justify-center shrink-0">
-                          <DiscordLogo className="w-5 h-5 text-white" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-white text-sm">NEXUS Bot</span>
-                            <span className="px-1.5 py-0.5 rounded bg-[#5865F2] text-[9px] font-bold text-white uppercase">APP</span>
-                            <span className="text-[11px] text-zinc-400">Hoje às 21:43</span>
-                          </div>
-                          {embedForm.content && (
-                            <p className="text-sm text-[#dbdee1] mt-1">{embedForm.content}</p>
-                          )}
-                          <div
-                            className="mt-2 rounded-md bg-[#2b2d31] p-4 border-l-4 max-w-lg"
-                            style={{ borderLeftColor: embedForm.color }}
-                          >
-                            {embedForm.title && <h4 className="font-semibold text-white text-sm mb-1.5">{embedForm.title}</h4>}
-                            <p className="text-xs text-[#dbdee1] leading-relaxed whitespace-pre-wrap">{embedForm.description}</p>
-                            {embedForm.footer && <p className="text-[11px] text-[#949ba4] mt-3 pt-2 border-t border-white/[0.06]">{embedForm.footer}</p>}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'bot' && (
-                <div className="space-y-6">
-                  <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/25 flex items-start gap-3">
-                    <Lock className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-                    <p className="text-xs text-red-200/90 leading-relaxed">
-                      <strong>Segurança Crítica:</strong> Tokens do bot, Client Secret e credenciais de webhook <strong>nunca</strong> devem ser expostos no frontend. Configure-os exclusivamente em variáveis de ambiente no backend (<code className="font-mono bg-black/40 px-1 rounded">DISCORD_BOT_TOKEN</code>).
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08] flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center">
-                        <Bot className="w-6 h-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-white">NEXUS Bot#2026</p>
-                        <p className="text-xs text-emerald-400">● Conectado (Simulação)</p>
-                      </div>
-                    </div>
-                    <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                      <p className="text-xs text-zinc-400">Latência Gateway</p>
-                      <p className="text-2xl font-bold font-mono text-white mt-1">38 ms</p>
-                    </div>
-                    <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                      <p className="text-xs text-zinc-400">Uptime</p>
-                      <p className="text-2xl font-bold font-mono text-white mt-1">99.94%</p>
-                    </div>
-                  </div>
-
-                  <div className="p-5 rounded-2xl bg-[#111114]/90 border border-white/[0.08]">
-                    <h3 className="font-semibold text-white mb-4">Módulos Ativos</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {[
-                        { key: 'automod', name: 'AutoMod', desc: 'Filtro automático de spam e links' },
-                        { key: 'tickets', name: 'Sistema de Tickets', desc: 'Abertura e fechamento via bot' },
-                        { key: 'welcome', name: 'Boas-vindas', desc: 'Mensagem e cargo automático' },
-                        { key: 'logs', name: 'Audit Logs', desc: 'Registro de eventos em tempo real' },
-                        { key: 'antiraid', name: 'Anti-Raid', desc: 'Bloqueio contra ataques de entrada' }
-                      ].map(mod => {
-                        const enabled = botModules[mod.key];
-                        return (
-                          <div key={mod.key} className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-center justify-between gap-3">
-                            <div>
-                              <p className="text-sm font-semibold text-white">{mod.name}</p>
-                              <p className="text-[11px] text-zinc-400">{mod.desc}</p>
-                            </div>
-                            <button
-                              onClick={() => {
-                                setBotModules(prev => ({ ...prev, [mod.key]: !enabled }));
-                                addToast(`Módulo ${mod.name} ${!enabled ? 'ativado' : 'desativado'}.`);
-                              }}
-                              className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${enabled ? 'bg-purple-600' : 'bg-zinc-700'}`}
-                            >
-                              <div className={`w-5 h-5 rounded-full bg-white transition-transform ${enabled ? 'translate-x-5' : 'translate-x-0'}`} />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'audit' && (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-2">
-                    {['all', 'Cargos', 'Canais', 'Punições', 'Mensagens', 'Configurações'].map(type => (
-                      <button
-                        key={type}
-                        onClick={() => setAuditFilterType(type)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border cursor-pointer ${
-                          auditFilterType === type
-                            ? 'bg-purple-600/25 border-purple-500/40 text-white'
-                            : 'bg-[#111114] border-white/[0.08] text-zinc-400'
-                        }`}
-                      >
-                        {type === 'all' ? 'Todos' : type}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {filteredAuditLogs.map(log => {
-                      const open = auditExpandedId === log.id;
-                      return (
-                        <div key={log.id} className="rounded-2xl bg-[#111114]/90 border border-white/[0.08] overflow-hidden">
-                          <button
-                            onClick={() => setAuditExpandedId(open ? null : log.id)}
-                            className="w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/[0.02]"
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <span className="font-mono text-xs text-zinc-500">{log.id}</span>
-                              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/25">
-                                {log.type}
-                              </span>
-                              <p className="text-sm text-zinc-200 truncate"><strong className="text-white">{log.admin}</strong> — {log.action}</p>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-xs text-zinc-500 hidden sm:inline">{log.time}</span>
-                              <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${open ? 'rotate-180' : ''}`} />
-                            </div>
-                          </button>
-                          {open && (
-                            <div className="px-4 pb-4">
-                              <pre className="p-3 rounded-xl bg-black/50 border border-white/[0.06] font-mono text-xs text-purple-200 overflow-x-auto">
-                                {JSON.stringify(log.diff, null, 2)}
-                              </pre>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'settings' && (
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                  <div className="space-y-1.5">
-                    {[
-                      { id: 'appearance', label: 'Aparência & Tema', icon: Sliders },
-                      { id: 'notifications', label: 'Notificações', icon: Bell },
-                      { id: 'integrations', label: 'Integrações OAuth2', icon: Webhook },
-                      { id: 'permissions', label: 'Permissões do Painel', icon: KeyRound }
-                    ].map(t => (
-                      <button
-                        key={t.id}
-                        onClick={() => setSettingsTab(t.id)}
-                        className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium cursor-pointer ${
-                          settingsTab === t.id ? 'bg-purple-600/20 text-white border border-purple-500/30' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
-                        }`}
-                      >
-                        <t.icon className="w-4 h-4" />
-                        {t.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="lg:col-span-3 p-6 rounded-2xl bg-[#111114]/90 border border-white/[0.08] space-y-4">
-                    <h3 className="font-bold text-white">
-                      {settingsTab === 'appearance' ? 'Identidade Visual' :
-                       settingsTab === 'notifications' ? 'Alertas e Notificações' :
-                       settingsTab === 'integrations' ? 'Configuração OAuth2 & Webhook' :
-                       'Permissões de Acesso'}
-                    </h3>
-                    <p className="text-sm text-zinc-400">
-                      As configurações abaixo demonstram os pontos de integração para seu backend Node.js / API oficial do Discord.
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                      <div>
-                        <label className="text-xs text-zinc-400 block mb-1">Endpoint OAuth2 Callback</label>
-                        <input
-                          readOnly
-                          value="https://api.seuservidor.com/auth/discord/callback"
-                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] font-mono text-xs text-zinc-300"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs text-zinc-400 block mb-1">Nome do Painel</label>
-                        <input
-                          defaultValue="NEXUS ADM"
-                          className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.08] text-sm text-white"
-                        />
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => addToast('Preferências salvas localmente.')}
-                      className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer"
-                    >
-                      Salvar Configurações
-                    </button>
-                  </div>
-                </div>
-              )}
-            </main>
-          </div>
-
-          {selectedMember && (
-            <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm">
-              <div className="w-full max-w-md h-full bg-[#111114] border-l border-white/[0.08] p-6 overflow-y-auto flex flex-col gap-5">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-white">Perfil do Membro</h3>
-                  <button onClick={() => setSelectedMember(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${selectedMember.color} flex items-center justify-center text-lg font-bold`}>
-                    {selectedMember.avatar}
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-lg text-white">{selectedMember.name}</h4>
-                    <p className="text-xs font-mono text-zinc-400">{selectedMember.id}</p>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-zinc-400 uppercase mb-2">Aplicar / Remover Cargos</p>
-                  <div className="flex flex-wrap gap-2">
-                    {roles.map(r => {
-                      const has = selectedMember.roles.includes(r.id);
-                      return (
-                        <button
-                          key={r.id}
-                          onClick={() => toggleMemberRole(selectedMember.id, r.id)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 cursor-pointer ${has ? 'bg-white/10 text-white' : 'bg-transparent text-zinc-500 border-white/[0.08]'}`}
-                          style={has ? { borderColor: r.color, color: r.color } : {}}
-                        >
-                          {has && <Check className="w-3 h-3" />}
-                          {r.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-zinc-400 uppercase mb-2">Histórico</p>
-                  {selectedMember.history.length === 0 ? (
-                    <p className="text-xs text-zinc-500">Nenhuma ocorrência registrada.</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {selectedMember.history.map((h, i) => (
-                        <div key={i} className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-xs">
-                          <span className="font-semibold text-purple-300">{h.type}:</span> {h.text}
-                          <p className="text-zinc-500 mt-0.5">{h.date}</p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {selectedTicket && (
-            <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm">
-              <div className="w-full max-w-lg h-full bg-[#111114] border-l border-white/[0.08] p-6 flex flex-col">
-                <div className="flex items-start justify-between gap-2 pb-4 border-b border-white/[0.08]">
-                  <div>
-                    <span className="font-mono text-xs text-purple-400">{selectedTicket.id}</span>
-                    <h3 className="font-bold text-white">{selectedTicket.title}</h3>
-                  </div>
-                  <button onClick={() => setSelectedTicket(null)} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
-                </div>
-                <div className="flex gap-2 my-3">
-                  {['Aberto', 'Em andamento', 'Encerrado'].map(st => (
-                    <button
-                      key={st}
-                      onClick={() => updateTicketStatus(selectedTicket.id, st)}
-                      className={`px-3 py-1 rounded-lg text-xs font-medium border cursor-pointer ${selectedTicket.status === st ? 'bg-purple-600/30 border-purple-500 text-white' : 'border-white/[0.08] text-zinc-400'}`}
-                    >
-                      {st}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex-1 overflow-y-auto space-y-3 py-2">
-                  {selectedTicket.messages.map((m, i) => (
-                    <div key={i} className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                      <div className="flex justify-between text-[11px] mb-1">
-                        <span className="font-semibold text-white">{m.sender}</span>
-                        <span className="text-zinc-500">{m.time}</span>
-                      </div>
-                      <p className="text-xs text-zinc-300">{m.text}</p>
-                    </div>
-                  ))}
-                </div>
-                <form onSubmit={handleSendTicketReply} className="pt-3 border-t border-white/[0.08] flex gap-2">
-                  <input
-                    value={ticketReply}
-                    onChange={e => setTicketReply(e.target.value)}
-                    placeholder="Responder ao ticket..."
-                    className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                  />
-                  <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-medium cursor-pointer">
-                    Enviar
-                  </button>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {roleModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <form onSubmit={handleSaveRole} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
-                <h3 className="font-bold text-white text-lg">{editingRole ? 'Editar Cargo' : 'Criar Novo Cargo'}</h3>
-                <div className="flex gap-3">
-                  <input name="name" required defaultValue={editingRole?.name || ''} placeholder="Nome do cargo" className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-                  <input name="color" type="color" defaultValue={editingRole?.color || '#8b5cf6'} className="w-12 h-10 rounded-xl bg-transparent border border-white/[0.1]" />
-                </div>
-                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1">
-                  {ALL_PERMISSIONS.map(p => (
-                    <label key={p} className="flex items-center gap-2 text-[11px] font-mono text-zinc-300">
-                      <input type="checkbox" name={`perm_${p}`} defaultChecked={editingRole?.perms?.includes(p)} className="accent-purple-600" />
-                      {p}
-                    </label>
-                  ))}
-                </div>
-                <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => setRoleModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white cursor-pointer">Cancelar</button>
-                  <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer">Salvar</button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {channelModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <form onSubmit={handleSaveChannel} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
-                <h3 className="font-bold text-white text-lg">{editingChannel ? 'Editar Canal' : 'Criar Canal'}</h3>
-                <input name="name" required defaultValue={editingChannel?.name || ''} placeholder="Nome do canal" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-                <select name="type" defaultValue={editingChannel?.type || 'text'} className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white">
-                  <option value="text">Canal de Texto</option>
-                  <option value="voice">Canal de Voz</option>
-                  <option value="announcement">Anúncios</option>
-                  <option value="support">Suporte</option>
-                  <option value="category">Categoria</option>
-                </select>
-                <input name="category" defaultValue={editingChannel?.category || 'COMUNIDADE'} placeholder="Categoria" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-                <input name="topic" defaultValue={editingChannel?.topic || ''} placeholder="Descrição/Tópico" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-                <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setChannelModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 cursor-pointer">Cancelar</button>
-                  <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-semibold cursor-pointer">Salvar</button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {newModModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <form onSubmit={handleCreateManualMod} className="w-full max-w-md bg-[#111114] border border-white/[0.1] rounded-2xl p-6 space-y-4">
-                <h3 className="font-bold text-white text-lg">Registrar Punição</h3>
-                <input name="target" required placeholder="Nome ou ID do usuário" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-                <select name="type" className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white">
-                  <option value="Advertência">Advertência</option>
-                  <option value="Timeout">Timeout</option>
-                  <option value="Expulsão">Expulsão</option>
-                  <option value="Banimento">Banimento</option>
-                </select>
-                <textarea name="reason" required rows={3} placeholder="Motivo da ação..." className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white" />
-                <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setNewModModalOpen(false)} className="px-4 py-2 rounded-xl text-sm text-zinc-400 cursor-pointer">Cancelar</button>
-                  <button type="submit" className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold cursor-pointer">Aplicar</button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {confirmAction && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <div className="w-full max-w-md bg-[#111114] border border-red-500/30 rounded-2xl p-6 space-y-4">
-                <div className="flex items-center gap-3 text-red-400">
-                  <AlertTriangle className="w-6 h-6" />
-                  <h3 className="font-bold text-white text-lg">Confirmar: {confirmAction.actionType}</h3>
-                </div>
-                <p className="text-sm text-zinc-300">
-                  Tem certeza que deseja executar <strong>{confirmAction.actionType}</strong> em{' '}
-                  <strong className="text-white">{confirmAction.target?.name || confirmAction.payload?.name}</strong>?
-                </p>
-                {confirmAction.target && (
-                  <input
-                    value={confirmReason}
-                    onChange={e => setConfirmReason(e.target.value)}
-                    placeholder="Informe o motivo administrativo..."
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white"
-                  />
-                )}
-                <div className="flex justify-end gap-2 pt-2">
-                  <button onClick={() => { setConfirmAction(null); setConfirmReason(''); }} className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white cursor-pointer">
-                    Cancelar
-                  </button>
-                  <button onClick={executeConfirmAction} className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold cursor-pointer">
-                    Confirmar Ação
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="fixed bottom-4 right-4 z-[60] space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
-            {toasts.map(t => (
-              <div
-                key={t.id}
-                className={`pointer-events-auto p-3.5 rounded-xl border backdrop-blur-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium ${
-                  t.type === 'warning' ? 'bg-amber-950/90 border-amber-500/40 text-amber-200' :
-                  t.type === 'info' ? 'bg-[#18181b]/95 border-purple-500/40 text-purple-200' :
-                  'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
-                }`}
-              >
-                {t.type === 'warning' ? <AlertTriangle className="w-4 h-4 shrink-0" /> : t.type === 'info' ? <Info className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
-                <span>{t.message}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
+      if(S.user&&S.user.id===session.user.id){S.lastActivity=Date.now();return;}
+      enterSession(session);
+    },0);
+  });
+  render();
+}
+start();
+})();
+</script>
 </body>
 </html>
