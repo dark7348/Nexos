@@ -500,34 +500,30 @@ async function doChannelDelete(id){
   S.modal=null;
   await reload(['core','audit']);
 }
+async function queueBot(item){
+  await must(sb.from('bot_actions').insert(Object.assign({actor_id:S.user.id,actor_name:S.adminName},item)));
+}
 async function doToggleRole(memberId,roleId){
   const m=S.db.memberMap.get(memberId),r=S.db.roleMap.get(roleId);
   if(!m||!r)throw new Error('Membro ou cargo não encontrado.');
   const has=m.roles.includes(roleId);
-  if(has)await must(sb.from('member_roles').delete().eq('member_id',memberId).eq('role_id',roleId));
-  else await must(sb.from('member_roles').upsert({member_id:memberId,role_id:roleId},{onConflict:'member_id,role_id',ignoreDuplicates:true}));
-  await must(sb.from('member_history').insert({member_id:memberId,type:'Cargo',description:(has?'Removido':'Aplicado')+' o cargo '+r.name,created_by:S.user.id}));
-  await audit('Cargos',(has?'Removeu':'Aplicou')+' o cargo '+r.name+' de '+m.name,{memberId,roleId});
-  delete S.cache.history[memberId];
-  await reload(['core','audit']);
-  await loadHistory(memberId);
+  await queueBot({kind:has?'role_remove':'role_add',member_id:memberId,role_id:roleId,target_name:m.name,reason:(has?'Remoção':'Aplicação')+' de cargo pelo painel'});
+  await audit('Cargos',(has?'Enviou remoção':'Enviou aplicação')+' do cargo '+r.name+' para '+m.name,{memberId,roleId});
+  toast('Enviado ao bot: '+(has?'remover ':'aplicar ')+r.name+' em '+m.name+'.','info');
 }
 async function applyPunishment(type,memberId,name,reason){
-  const pun=PUN[type];
-  if(!pun)throw new Error('Tipo de punição inválido.');
+  const kinds={'Advertência':'warn','Timeout':'timeout','Expulsão':'kick','Banimento':'ban'};
+  const kind=kinds[type];
+  if(!kind)throw new Error('Tipo de punição inválido.');
   const m=memberId?S.db.memberMap.get(memberId):null;
-  const label=m?m.name:name;
-  await must(sb.from('mod_logs').insert({type,target_id:m?m.id:null,target_name:label,mod_id:S.user.id,mod_name:S.adminName,reason,status:pun.status}));
-  if(m){
-    await must(sb.from('member_history').insert({member_id:m.id,type:pun.hist,description:type+': '+reason,created_by:S.user.id}));
-    if(pun.remove)await must(sb.from('members').update({active:false,status:'offline'}).eq('id',m.id));
-  }
-  await audit('Punições',type+' aplicado em '+label,{memberId:m?m.id:null,reason});
+  const id=m?m.id:String(memberId||'').trim();
+  if(!/^\d{17,20}$/.test(id))throw new Error('Informe um membro existente ou o ID numérico do usuário.');
+  const label=m?m.name:(clamp(name,100)||id);
+  await queueBot({kind,member_id:id,target_name:label,reason,minutes:kind==='timeout'?30:null});
+  await audit('Punições','Enviou '+type.toLowerCase()+' para '+label,{memberId:id,reason});
   S.modal=null;
-  if(pun.remove){S.drawer=null;S.selMember=null;}
-  if(m)delete S.cache.history[m.id];
-  await reload(['core','mod','audit']);
-  if(m&&S.drawer==='member'&&S.selMember===m.id)await loadHistory(m.id);
+  if(kind==='kick'||kind==='ban'){S.drawer=null;S.selMember=null;}
+  render();
 }
 async function doTicketStatus(id,status){
   const t=S.db.tickets.find(x=>x.id===id);
@@ -998,7 +994,7 @@ function runConfirm(){
   if(m.needsReason&&!reason){toast('Informe o motivo da ação.','warn');if(el)el.focus();return;}
   if(m.action==='role-delete')return run(()=>doRoleDelete(m.id),'Cargo excluído.');
   if(m.action==='channel-delete')return run(()=>doChannelDelete(m.id),'Canal excluído.');
-  if(m.action==='punish')return run(()=>applyPunishment(m.type,m.memberId,m.label,reason),'Punição registrada.');
+  if(m.action==='punish')return run(()=>applyPunishment(m.type,m.memberId,m.label,reason),'Ação enviada ao bot.');
 }
 function onClick(e){
   const el=e.target.closest('[data-do]');
@@ -1014,7 +1010,7 @@ function onClick(e){
     case 'dismiss-err':S.loadError='';render();break;
     case 'more-members':S.ui.membersLimit+=150;render();break;
     case 'member':S.drawer='member';S.selMember=id;S.modal=null;render();loadHistory(id);break;
-    case 'toggle-role':run(()=>doToggleRole(el.dataset.m,id),'Cargo atualizado.');break;
+    case 'toggle-role':run(()=>doToggleRole(el.dataset.m,id),null);break;
     case 'punish':openPunish(id,el.dataset.v);break;
     case 'role-new':openModal({kind:'role',role:null});break;
     case 'role-edit':openModal({kind:'role',role:S.db.roleMap.get(id)||null});break;
@@ -1051,7 +1047,7 @@ function onSubmit(e){
     const target=clamp(fd.get('target'),80),type=String(fd.get('type')||''),reason=clamp(fd.get('reason'),500);
     if(!target||!reason){toast('Preencha o usuário e o motivo.','warn');return;}
     const hit=S.db.memberAll.find(x=>x.id===target||x.name.toLowerCase()===target.toLowerCase());
-    run(()=>applyPunishment(type,hit?hit.id:null,hit?hit.name:target,reason),'Punição registrada.');
+    run(()=>applyPunishment(type,hit?hit.id:target,hit?hit.name:target,reason),'Ação enviada ao bot.');
     return;
   }
   if(f.id==='ticket-reply'){
