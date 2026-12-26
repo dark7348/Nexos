@@ -460,45 +460,38 @@ async function doRoleSave(fd){
   if(!name)throw new Error('Informe o nome do cargo.');
   const color=hexOr(fd.get('color'),'#8b5cf6');
   const perms=PERMS.filter(p=>fd.get('perm_'+p)==='on');
-  const id=editing?editing.id:'local-'+uid();
-  const position=editing?editing.position:S.db.roles.reduce((n,r)=>Math.max(n,r.position),0)+1;
-  await must(sb.from('roles').upsert({id,name,color,position,perms}));
-  await audit('Cargos',(editing?'Editou':'Criou')+' o cargo '+name,{roleId:id,perms});
+  if(editing)await queueBot({kind:'role_update',target_id:editing.id,target_name:name,reason:'Edição de cargo pelo painel',payload:{name,color,perms}});
+  else await queueBot({kind:'role_create',target_name:name,reason:'Criação de cargo pelo painel',payload:{name,color,perms}});
   S.modal=null;
-  await reload(['core','audit']);
+  render();
 }
 async function doRoleDelete(id){
   const r=S.db.roleMap.get(id);
   if(!r)throw new Error('Cargo não encontrado.');
-  const affected=S.db.members.filter(m=>m.roles.includes(id)).length;
-  await must(sb.from('roles').delete().eq('id',id));
-  await audit('Cargos','Excluiu o cargo '+r.name,{roleId:id,membersAffected:affected});
+  await queueBot({kind:'role_delete',target_id:id,target_name:r.name,reason:'Exclusão de cargo pelo painel'});
   S.modal=null;
-  await reload(['core','audit']);
+  render();
 }
 async function doChannelSave(fd){
   const editing=(S.modal&&S.modal.channel)||null;
   const type=String(fd.get('type')||'text');
-  let name=clamp(fd.get('name'),100);
+  const name=clamp(fd.get('name'),100);
   if(!name)throw new Error('Informe o nome do canal.');
-  if(TEXTLIKE.includes(type))name=name.toLowerCase().replace(/\s+/g,'-');
   const categoryId=type==='category'?null:(String(fd.get('category')||'')||null);
   if(categoryId){const cat=S.db.chById.get(categoryId);if(!cat||cat.type!=='category')throw new Error('Categoria inválida.');}
   const topic=clamp(fd.get('topic'),200);
-  const id=editing?editing.id:'local-'+uid();
-  const position=editing?editing.position:S.db.channels.reduce((n,c)=>Math.max(n,c.position),0)+1;
-  await must(sb.from('channels').upsert({id,name,type,category_id:categoryId,topic,position}));
-  await audit('Canais',(editing?'Editou':'Criou')+' o canal '+name,{channelId:id,type,categoryId});
+  const payload={name,type,topic,parent_id:categoryId};
+  if(editing)await queueBot({kind:'channel_update',target_id:editing.id,target_name:name,reason:'Edição de canal pelo painel',payload});
+  else await queueBot({kind:'channel_create',target_name:name,reason:'Criação de canal pelo painel',payload});
   S.modal=null;
-  await reload(['core','audit']);
+  render();
 }
 async function doChannelDelete(id){
   const c=S.db.chById.get(id);
   if(!c)throw new Error('Canal não encontrado.');
-  await must(sb.from('channels').delete().eq('id',id));
-  await audit('Canais','Excluiu '+(c.type==='category'?'a categoria ':'o canal ')+c.name,{channelId:id});
+  await queueBot({kind:'channel_delete',target_id:id,target_name:c.name,reason:'Exclusão de canal pelo painel'});
   S.modal=null;
-  await reload(['core','audit']);
+  render();
 }
 async function queueBot(item){
   await must(sb.from('bot_actions').insert(Object.assign({actor_id:S.user.id,actor_name:S.adminName},item)));
@@ -992,8 +985,8 @@ function runConfirm(){
   const el=$('confirm-reason');
   const reason=clamp(el?el.value:'',500);
   if(m.needsReason&&!reason){toast('Informe o motivo da ação.','warn');if(el)el.focus();return;}
-  if(m.action==='role-delete')return run(()=>doRoleDelete(m.id),'Cargo excluído.');
-  if(m.action==='channel-delete')return run(()=>doChannelDelete(m.id),'Canal excluído.');
+  if(m.action==='role-delete')return run(()=>doRoleDelete(m.id),'Enviado ao bot.');
+  if(m.action==='channel-delete')return run(()=>doChannelDelete(m.id),'Enviado ao bot.');
   if(m.action==='punish')return run(()=>applyPunishment(m.type,m.memberId,m.label,reason),'Ação enviada ao bot.');
 }
 function onClick(e){
@@ -1040,8 +1033,8 @@ function onSubmit(e){
   const f=e.target;
   e.preventDefault();
   if(f.id==='login-form'){onEmailLogin(f);return;}
-  if(f.id==='role-form'){run(()=>doRoleSave(new FormData(f)),'Cargo salvo.');return;}
-  if(f.id==='channel-form'){run(()=>doChannelSave(new FormData(f)),'Canal salvo.');return;}
+  if(f.id==='role-form'){run(()=>doRoleSave(new FormData(f)),'Enviado ao bot.');return;}
+  if(f.id==='channel-form'){run(()=>doChannelSave(new FormData(f)),'Enviado ao bot.');return;}
   if(f.id==='punish-form'){
     const fd=new FormData(f);
     const target=clamp(fd.get('target'),80),type=String(fd.get('type')||''),reason=clamp(fd.get('reason'),500);
