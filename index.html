@@ -388,7 +388,8 @@ core:async()=>{const [roles,members,memberRoles,channels]=await Promise.all([
 mod:async()=>({mod:await must(sb.from('mod_logs').select('*').order('created_at',{ascending:false}).limit(500))}),
 tickets:async()=>({tickets:await must(sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(300))}),
 audit:async()=>({audit:await must(sb.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(400))}),
-modules:async()=>({modules:await must(sb.from('bot_modules').select('*'))})
+modules:async()=>({modules:await must(sb.from('bot_modules').select('*'))}),
+settings:async()=>({settings:await must(sb.from('bot_settings').select('*'))})
 };
 function buildDb(r){
   const roles=r.roles.map(x=>({id:x.id,name:x.name||'Sem nome',color:hexOr(x.color,'#71717a'),position:Number(x.position)||0,perms:Array.isArray(x.perms)?x.perms:[]})).sort((a,b)=>b.position-a.position||a.name.localeCompare(b.name,'pt-BR'));
@@ -407,7 +408,7 @@ function buildDb(r){
   const tickets=(r.tickets||[]).map(x=>({id:String(x.id),title:x.title||'',userName:x.user_name||'',category:x.category||'',priority:x.priority,status:x.status,staffName:x.staff_name||'Não atribuído',createdAt:x.created_at}));
   const audit=(r.audit||[]).map(x=>({id:String(x.id),category:x.category,action:x.action,details:x.details||{},actorName:x.actor_name||'Sistema',createdAt:x.created_at}));
   const modules={};(r.modules||[]).forEach(x=>{modules[x.key]=!!x.enabled;});
-  return {roles,roleMap,counts,memberAll,memberMap:new Map(memberAll.map(x=>[x.id,x])),members,channels,chById,cats,mod,tickets,audit,modules};
+  return {roles,roleMap,counts,memberAll,memberMap:new Map(memberAll.map(x=>[x.id,x])),members,channels,chById,cats,mod,tickets,audit,modules,settings:Object.fromEntries((r.settings||[]).map(x=>[x.key,x.value||{}]))};
 }
 async function reload(keys){
   const ep=S.epoch;
@@ -530,7 +531,7 @@ async function doTicketStatus(id,status){
 async function doTicketReply(id,body){
   const text=clamp(body,1500);
   if(!text)throw new Error('Digite uma resposta.');
-  await must(sb.from('ticket_messages').insert({ticket_id:id,sender_name:S.adminName,sender_kind:'staff',body:text}));
+  await must(sb.from('ticket_messages').insert({ticket_id:id,sender_name:S.adminName,sender_kind:'staff',body:text,delivered:false}));
   const t=S.db.tickets.find(x=>x.id===id);
   const patch={};
   if(t&&(!t.staffName||t.staffName==='Não atribuído'))patch.staff_name=S.adminName;
@@ -612,7 +613,7 @@ async function enterSession(session){
   S.lastActivity=Date.now();
   S.screen='app';
   render();
-  await reload(['core','mod','tickets','audit','modules']);
+  await reload(['core','mod','tickets','audit','modules','settings']);
   if(ep!==S.epoch)return;
   S.loaded=true;
   render();
@@ -840,13 +841,79 @@ function vAnnounce(){
 function toggleBtn(key,on,action,label){return html`<button class="toggle ${on?'on':''}" data-do="${action}" data-id="${key}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${label}"><span class="knob"></span></button>`;}
 function vBot(){
   const on=BOT_MODS.filter(b=>S.db.modules[b[0]]).length;
-  return html`<div class="alert alert-red alert-row">${I.shield}<div class="small"><strong>Segurança:</strong> o token do bot, o client secret e as chaves de serviço ficam somente no backend, em variáveis de ambiente. Este painel usa apenas a chave pública e a sessão do administrador.</div></div>
+  const st=S.db.settings||{};
+  const w=st.welcome||{},tk=st.tickets||{},am=st.automod||{},rd=st.antiraid||{},au=st.audit||{};
+  const texts=S.db.channels.filter(c=>TEXTLIKE.includes(c.type)).sort(byPos);
+  const cats=S.db.channels.filter(c=>c.type==='category').sort(byPos);
+  const sup=tk.support_role_ids||[];
+  const mc=tk.category_ids||[];
+  const manual=tk.manual_channel_ids||[];
+  const chOpts=(list,sel,empty)=>html`<option value="">${empty}</option>${list.map(c=>html`<option value="${c.id}" ${c.id===sel?'selected':''}>${c.name}</option>`)}`;
+  return html`<div class="alert alert-red alert-row">${I.shield}<div class="small"><strong>Segurança:</strong> o token do bot, o client secret e as chaves de serviço ficam somente no backend. Este painel usa apenas a chave pública e a sessão do administrador.</div></div>
 <div class="grid-3">
 <div class="card"><div class="stat-label">Módulos ativos</div><div class="stat-val">${on} / ${BOT_MODS.length}</div><div class="stat-sub">Configuração gravada no banco</div></div>
 <div class="card"><div class="stat-label">Última leitura</div><div class="stat-val" style="font-size:18px">${dRel(S.lastSync)}</div><div class="stat-sub">Dados carregados neste painel</div></div>
 <div class="card"><div class="stat-label">Execução no Discord</div><div class="stat-val" style="font-size:18px">Pelo bot</div><div class="stat-sub">As ações são aplicadas pelo processo do bot</div></div>
 </div>
-<section class="card"><h3 class="card-title">Módulos</h3><div class="grid-3">${BOT_MODS.map(([k,name,desc])=>html`<div class="mod"><div class="min0"><div class="strong">${name}</div><div class="small muted">${desc}</div></div>${toggleBtn(k,!!S.db.modules[k],'module',name)}</div>`)}</div></section>`;
+<section class="card"><h3 class="card-title">Módulos</h3><div class="grid-3">${BOT_MODS.map(([k,name,desc])=>html`<div class="mod"><div class="min0"><div class="strong">${name}</div><div class="small muted">${desc}</div></div>${toggleBtn(k,!!S.db.modules[k],'module',name)}</div>`)}</div></section>
+<form class="stack" id="bot-settings-form" autocomplete="off">
+<section class="card stack"><h3 class="card-title">Boas-vindas</h3>
+<div class="grid-2"><label class="field"><span class="label">Canal de boas-vindas</span><select class="select" name="welcome_channel">${chOpts(texts,w.channel_id,'Nenhum')}</select></label>
+<label class="field"><span class="label">Cargo automático</span><select class="select" name="welcome_role">${chOpts(S.db.roles,w.role_id,'Nenhum')}</select></label></div>
+<label class="field"><span class="label">Mensagem ({usuario} vira menção)</span><textarea class="textarea" name="welcome_message" maxlength="1500">${w.message||'Bem-vindo(a), {usuario}!'}</textarea></label>
+</section>
+<section class="card stack"><h3 class="card-title">Tickets: canais de atendimento que o bot gerencia</h3>
+<p class="small muted">O bot passa a gerenciar os canais das categorias escolhidas (até 3) cujo nome seja igual ou parecido com o nome informado, e também os canais marcados abaixo. Ele mostra esses tickets no painel, pode responder por aqui e fecha após o tempo sem mensagens.</p>
+<div class="grid-3"><label class="field"><span class="label">Categoria 1</span><select class="select" name="tickets_cat_0">${chOpts(cats,mc[0],'Nenhuma')}</select></label>
+<label class="field"><span class="label">Categoria 2</span><select class="select" name="tickets_cat_1">${chOpts(cats,mc[1],'Nenhuma')}</select></label>
+<label class="field"><span class="label">Categoria 3</span><select class="select" name="tickets_cat_2">${chOpts(cats,mc[2],'Nenhuma')}</select></label></div>
+<div class="grid-3"><label class="field"><span class="label">Nome do canal (igual ou parecido)</span><input class="input" name="tickets_pattern" maxlength="60" value="${tk.pattern||''}" placeholder="central-de-atendimento"></label>
+<label class="field"><span class="label">Fechar após (minutos sem mensagem)</span><input class="input" type="number" min="5" max="120" name="tickets_idle" value="${tk.idle_minutes||10}"></label>
+<label class="field"><span class="label">Ao fechar</span><select class="select" name="tickets_close_mode"><option value="lock" ${tk.close_mode!=='delete'?'selected':''}>Bloquear envio</option><option value="delete" ${tk.close_mode==='delete'?'selected':''}>Apagar canal</option></select></label></div>
+<div class="field"><span class="label">Canais específicos (além da regra acima)</span><div class="perm-grid">${texts.map(c=>html`<label class="perm"><input type="checkbox" name="tickets_manual" value="${c.id}" ${manual.includes(c.id)?'checked':''}><span>#${c.name}</span></label>`)}</div></div>
+<div class="field"><span class="label">Equipe de suporte (atende e assume os tickets)</span><div class="perm-grid">${S.db.roles.map(r=>html`<label class="perm"><input type="checkbox" name="tickets_roles" value="${r.id}" ${sup.includes(r.id)?'checked':''}><span>${r.name}</span></label>`)}</div></div>
+</section>
+<section class="card stack"><h3 class="card-title">AutoMod</h3>
+<label class="setting"><span class="min0"><span class="strong">Bloquear convites de outros servidores</span></span><input type="checkbox" name="automod_invites" ${am.block_invites!==false?'checked':''}></label>
+<label class="field"><span class="label">Palavras proibidas (separadas por vírgula)</span><textarea class="textarea" name="automod_words" maxlength="4000">${(am.words||[]).join(', ')}</textarea></label>
+<div class="grid-2"><label class="field"><span class="label">Spam: mensagens permitidas</span><input class="input" type="number" min="2" max="50" name="automod_spam_limit" value="${am.spam_limit||5}"></label>
+<label class="field"><span class="label">Spam: em quantos segundos</span><input class="input" type="number" min="2" max="60" name="automod_spam_seconds" value="${am.spam_seconds||5}"></label></div>
+</section>
+<section class="card stack"><h3 class="card-title">Anti-Raid</h3>
+<div class="grid-3"><label class="field"><span class="label">Entradas</span><input class="input" type="number" min="3" max="200" name="raid_joins" value="${rd.joins||10}"></label>
+<label class="field"><span class="label">Em quantos segundos</span><input class="input" type="number" min="5" max="300" name="raid_seconds" value="${rd.seconds||15}"></label>
+<label class="field"><span class="label">Bloqueio por (minutos)</span><input class="input" type="number" min="1" max="120" name="raid_lockdown" value="${rd.lockdown_minutes||10}"></label></div>
+</section>
+<section class="card stack"><h3 class="card-title">Logs de auditoria</h3><label class="field"><span class="label">Canal de logs</span><select class="select" name="audit_channel">${chOpts(texts,au.channel_id,'Nenhum')}</select></label></section>
+<div class="btn-row"><button class="btn btn-primary" type="submit">Salvar configurações</button></div>
+</form>`;
+}
+async function saveBotSettings(fd){
+  const txt=(k,n)=>clamp(fd.get(k),n);
+  const snow=k=>{const v=String(fd.get(k)||'');return /^\d{17,20}$/.test(v)?v:null;};
+  const num=(k,d,min,max)=>{const n=parseInt(fd.get(k),10);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):d;};
+  const roles=fd.getAll('tickets_roles').map(String).filter(x=>/^\d{17,20}$/.test(x));
+  const manual=fd.getAll('tickets_manual').map(String).filter(x=>/^\d{17,20}$/.test(x));
+  const catIds=[0,1,2].map(i=>snow('tickets_cat_'+i)).filter(Boolean);
+  const words=txt('automod_words',4000).split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,300);
+  const now=new Date().toISOString();
+  const rows=[
+    {key:'welcome',value:{channel_id:snow('welcome_channel'),role_id:snow('welcome_role'),message:txt('welcome_message',1500)||'Bem-vindo(a), {usuario}!'}},
+    {key:'tickets',value:{
+      category_ids:catIds,
+      pattern:txt('tickets_pattern',60).toLowerCase(),
+      manual_channel_ids:manual,
+      idle_minutes:num('tickets_idle',10,5,120),
+      close_mode:fd.get('tickets_close_mode')==='delete'?'delete':'lock',
+      support_role_ids:roles
+    }},
+    {key:'automod',value:{block_invites:fd.get('automod_invites')==='on',words,spam_limit:num('automod_spam_limit',5,2,50),spam_seconds:num('automod_spam_seconds',5,2,60)}},
+    {key:'antiraid',value:{joins:num('raid_joins',10,3,200),seconds:num('raid_seconds',15,5,300),lockdown_minutes:num('raid_lockdown',10,1,120)}},
+    {key:'audit',value:{channel_id:snow('audit_channel')}}
+  ].map(r=>Object.assign(r,{updated_at:now}));
+  await must(sb.from('bot_settings').upsert(rows));
+  await audit('Configurações','Atualizou as configurações do bot',{keys:rows.map(r=>r.key)});
+  await reload(['settings','audit']);
 }
 function vAudit(){
   const f=S.ui.auditFilter;
@@ -999,7 +1066,7 @@ function onClick(e){
     case 'close-nav':S.mobile=false;render();break;
     case 'logout':sb.auth.signOut();break;
     case 'discord-login':onDiscordLogin();break;
-    case 'reload':run(()=>reload(['core','mod','tickets','audit','modules']),'Dados atualizados.');break;
+    case 'reload':run(()=>reload(['core','mod','tickets','audit','modules','settings']),'Dados atualizados.');break;
     case 'dismiss-err':S.loadError='';render();break;
     case 'more-members':S.ui.membersLimit+=150;render();break;
     case 'member':S.drawer='member';S.selMember=id;S.modal=null;render();loadHistory(id);break;
@@ -1033,6 +1100,7 @@ function onSubmit(e){
   const f=e.target;
   e.preventDefault();
   if(f.id==='login-form'){onEmailLogin(f);return;}
+  if(f.id==='bot-settings-form'){run(()=>saveBotSettings(new FormData(f)),'Configurações salvas.');return;}
   if(f.id==='role-form'){run(()=>doRoleSave(new FormData(f)),'Enviado ao bot.');return;}
   if(f.id==='channel-form'){run(()=>doChannelSave(new FormData(f)),'Enviado ao bot.');return;}
   if(f.id==='punish-form'){
@@ -1078,7 +1146,7 @@ function onImgError(e){
 function bumpActivity(){S.lastActivity=Date.now();}
 ['pointerdown','keydown','touchstart','scroll'].forEach(ev=>window.addEventListener(ev,bumpActivity,{passive:true,capture:true}));
 setInterval(()=>{if(S.user&&Date.now()-S.lastActivity>CFG.idleMs){S.notice='Sua sessão foi encerrada por inatividade.';sb.auth.signOut();}},15000);
-setInterval(()=>{const a=document.activeElement;const typing=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(S.user&&S.loaded&&!S.modal&&!S.drawer&&!S.busy&&!typing&&document.visibilityState==='visible')reload(['core','mod','tickets','audit','modules']);},CFG.refreshMs);
+setInterval(()=>{const a=document.activeElement;const typing=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(S.user&&S.loaded&&!S.modal&&!S.drawer&&!S.busy&&!typing&&document.visibilityState==='visible')reload(['core','mod','tickets','audit','modules','settings']);},CFG.refreshMs);
 function start(){
   if(window.top!==window.self)document.body.classList.add('framed');
   document.addEventListener('click',onClick);
