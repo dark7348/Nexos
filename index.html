@@ -389,7 +389,8 @@ mod:async()=>({mod:await must(sb.from('mod_logs').select('*').order('created_at'
 tickets:async()=>({tickets:await must(sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(300))}),
 audit:async()=>({audit:await must(sb.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(400))}),
 modules:async()=>({modules:await must(sb.from('bot_modules').select('*'))}),
-settings:async()=>({settings:await must(sb.from('bot_settings').select('*'))})
+settings:async()=>({settings:await must(sb.from('bot_settings').select('*'))}),
+actions:async()=>({actions:await must(sb.from('bot_actions').select('*').order('created_at',{ascending:false}).limit(60))})
 };
 function buildDb(r){
   const roles=r.roles.map(x=>({id:x.id,name:x.name||'Sem nome',color:hexOr(x.color,'#71717a'),position:Number(x.position)||0,perms:Array.isArray(x.perms)?x.perms:[]})).sort((a,b)=>b.position-a.position||a.name.localeCompare(b.name,'pt-BR'));
@@ -408,7 +409,7 @@ function buildDb(r){
   const tickets=(r.tickets||[]).map(x=>({id:String(x.id),title:x.title||'',userName:x.user_name||'',category:x.category||'',priority:x.priority,status:x.status,staffName:x.staff_name||'Não atribuído',createdAt:x.created_at}));
   const audit=(r.audit||[]).map(x=>({id:String(x.id),category:x.category,action:x.action,details:x.details||{},actorName:x.actor_name||'Sistema',createdAt:x.created_at}));
   const modules={};(r.modules||[]).forEach(x=>{modules[x.key]=!!x.enabled;});
-  return {roles,roleMap,counts,memberAll,memberMap:new Map(memberAll.map(x=>[x.id,x])),members,channels,chById,cats,mod,tickets,audit,modules,settings:Object.fromEntries((r.settings||[]).map(x=>[x.key,x.value||{}]))};
+  return {roles,roleMap,counts,memberAll,memberMap:new Map(memberAll.map(x=>[x.id,x])),members,channels,chById,cats,mod,tickets,audit,modules,settings:Object.fromEntries((r.settings||[]).map(x=>[x.key,x.value||{}])),actions:r.actions||[]};
 }
 async function reload(keys){
   const ep=S.epoch;
@@ -455,44 +456,69 @@ function run(fn,msg){
 async function audit(category,action,details){
   await must(sb.from('audit_logs').insert({category,action,details:details||{},actor_id:S.user.id,actor_name:S.adminName}));
 }
+const isDiscordId=id=>/^\d{17,20}$/.test(String(id||''));
 async function doRoleSave(fd){
   const editing=(S.modal&&S.modal.role)||null;
   const name=clamp(fd.get('name'),60);
   if(!name)throw new Error('Informe o nome do cargo.');
   const color=hexOr(fd.get('color'),'#8b5cf6');
   const perms=PERMS.filter(p=>fd.get('perm_'+p)==='on');
+  if(editing&&!isDiscordId(editing.id)){
+    await must(sb.from('roles').update({name,color,perms}).eq('id',editing.id));
+    await audit('Cargos','Editou o cargo local '+name,{roleId:editing.id});
+    S.modal=null;
+    await reload(['core','audit']);
+    return;
+  }
   if(editing)await queueBot({kind:'role_update',target_id:editing.id,target_name:name,reason:'Edição de cargo pelo painel',payload:{name,color,perms}});
   else await queueBot({kind:'role_create',target_name:name,reason:'Criação de cargo pelo painel',payload:{name,color,perms}});
   S.modal=null;
-  render();
+  await reload(['actions']);
 }
 async function doRoleDelete(id){
   const r=S.db.roleMap.get(id);
   if(!r)throw new Error('Cargo não encontrado.');
-  await queueBot({kind:'role_delete',target_id:id,target_name:r.name,reason:'Exclusão de cargo pelo painel'});
+  if(!isDiscordId(id)){
+    await must(sb.from('roles').delete().eq('id',id));
+    await audit('Cargos','Removeu o cargo local '+r.name,{roleId:id});
+  }else{
+    await queueBot({kind:'role_delete',target_id:id,target_name:r.name,reason:'Exclusão de cargo pelo painel'});
+  }
   S.modal=null;
-  render();
+  await reload(['core','actions','audit']);
 }
 async function doChannelSave(fd){
   const editing=(S.modal&&S.modal.channel)||null;
   const type=String(fd.get('type')||'text');
-  const name=clamp(fd.get('name'),100);
+  let name=clamp(fd.get('name'),100);
   if(!name)throw new Error('Informe o nome do canal.');
+  if(TEXTLIKE.includes(type))name=name.toLowerCase().replace(/\s+/g,'-');
   const categoryId=type==='category'?null:(String(fd.get('category')||'')||null);
   if(categoryId){const cat=S.db.chById.get(categoryId);if(!cat||cat.type!=='category')throw new Error('Categoria inválida.');}
   const topic=clamp(fd.get('topic'),200);
-  const payload={name,type,topic,parent_id:categoryId};
-  if(editing)await queueBot({kind:'channel_update',target_id:editing.id,target_name:name,reason:'Edição de canal pelo painel',payload});
-  else await queueBot({kind:'channel_create',target_name:name,reason:'Criação de canal pelo painel',payload});
+  if(editing&&!isDiscordId(editing.id)){
+    await must(sb.from('channels').update({name,type,category_id:categoryId,topic}).eq('id',editing.id));
+    await audit('Canais','Editou o canal local '+name,{channelId:editing.id});
+    S.modal=null;
+    await reload(['core','audit']);
+    return;
+  }
+  if(editing)await queueBot({kind:'channel_update',target_id:editing.id,target_name:name,reason:'Edição de canal pelo painel',payload:{name,type,topic,parent_id:categoryId}});
+  else await queueBot({kind:'channel_create',target_name:name,reason:'Criação de canal pelo painel',payload:{name,type,topic,parent_id:categoryId}});
   S.modal=null;
-  render();
+  await reload(['actions']);
 }
 async function doChannelDelete(id){
   const c=S.db.chById.get(id);
   if(!c)throw new Error('Canal não encontrado.');
-  await queueBot({kind:'channel_delete',target_id:id,target_name:c.name,reason:'Exclusão de canal pelo painel'});
+  if(!isDiscordId(id)){
+    await must(sb.from('channels').delete().eq('id',id));
+    await audit('Canais','Removeu o canal local '+c.name,{channelId:id});
+  }else{
+    await queueBot({kind:'channel_delete',target_id:id,target_name:c.name,reason:'Exclusão de canal pelo painel'});
+  }
   S.modal=null;
-  render();
+  await reload(['core','actions','audit']);
 }
 async function queueBot(item){
   await must(sb.from('bot_actions').insert(Object.assign({actor_id:S.user.id,actor_name:S.adminName},item)));
@@ -561,17 +587,32 @@ async function doToggleModule(key){
 }
 function doExport(){
   const d=S.db;
-  const payload={exportedAt:new Date().toISOString(),panel:prefs.panelName,roles:d.roles,members:d.members.map(m=>({id:m.id,name:m.name,tag:m.tag,status:m.status,joinedAt:m.joinedAt,roles:m.roles})),channels:d.channels,moderation:d.mod,tickets:d.tickets,audit:d.audit,modules:d.modules};
+  const payload={
+    exportedAt:new Date().toISOString(),
+    panel:prefs.panelName,
+    syncStats:(d.settings||{}).sync_stats||null,
+    settings:d.settings||{},
+    roles:d.roles,
+    members:d.memberAll.map(m=>({id:m.id,name:m.name,tag:m.tag,status:m.status,active:m.active,joinedAt:m.joinedAt,roles:m.roles})),
+    channels:d.channels,
+    moderation:d.mod,
+    tickets:d.tickets,
+    audit:d.audit,
+    botActions:d.actions||[],
+    modules:d.modules,
+    limits:{moderation:500,tickets:300,audit:400,botActions:60}
+  };
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
   a.href=url;
   a.download='nexus-adm-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.rel='noopener';
+  a.style.display='none';
   document.body.appendChild(a);
   a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-  toast('Backup exportado.','ok');
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},60000);
+  toast('Backup gerado.','ok');
 }
 function savePrefsFromForm(){
   const p=$('cfg-panel'),s=$('cfg-server');
@@ -613,7 +654,7 @@ async function enterSession(session){
   S.lastActivity=Date.now();
   S.screen='app';
   render();
-  await reload(['core','mod','tickets','audit','modules','settings']);
+  await reload(['core','mod','tickets','audit','modules','settings','actions']);
   if(ep!==S.epoch)return;
   S.loaded=true;
   render();
@@ -725,6 +766,7 @@ const feedRow=a=>html`<div class="feed"><span class="tag xs violet">${a.category
 function bars(items){const max=Math.max(1,...items.map(x=>x.n));return items.map(x=>html`<div class="bar"><span class="bar-v">${x.n}</span><div class="bar-track"><div class="bar-fill" style="height:${Math.max(4,Math.round(x.n/max*100))}%"></div></div><span class="bar-l">${x.label}</span></div>`);}
 function vDash(){
   const d=S.db,mem=d.members;
+  const sy=(d.settings||{}).sync_stats||null;
   const online=mem.filter(m=>m.status==='online').length;
   const openT=d.tickets.filter(t=>t.status==='Aberto').length;
   const progT=d.tickets.filter(t=>t.status==='Em andamento').length;
@@ -735,6 +777,8 @@ function vDash(){
   const st=['online','idle','dnd','offline'].map(k=>({label:STATUS[k],n:mem.filter(m=>m.status===k).length}));
   const alerts=[];
   if(urgent)alerts.push(['red',urgent+' ticket(s) urgente(s) em aberto']);
+  const botErr=(d.actions||[]).filter(x=>x.status==='erro').length;
+  if(botErr)alerts.push(['red',botErr+' ação(ões) do bot com erro. Veja em Bot.']);
   if(openT)alerts.push(['violet',openT+' ticket(s) aguardando atendimento']);
   if(noRole)alerts.push(['amber',noRole+' membro(s) sem cargo']);
   if(off)alerts.push(['amber',off+' módulo(s) do bot desligado(s)']);
@@ -744,10 +788,10 @@ function vDash(){
 <button class="btn btn-primary" data-do="nav" data-id="announcements">${I.mega}<span>Novo anúncio</span></button>
 </section>
 <section class="grid-4">
-${stat('Membros ativos',mem.length,'Sincronizados',I.users,'#8b5cf6')}
+${stat('Membros ativos',mem.length,sy?(sy.humans+' pessoas · '+sy.bots+' bots no Discord'):'Sincronizados',I.users,'#8b5cf6')}
 ${stat('Online agora',online,'Status atual',I.dash,'#10b981')}
 ${stat('Tickets abertos',openT,progT+' em andamento',I.ticket,'#f59e0b')}
-${stat('Cargos',d.roles.length,'Hierarquia configurada',I.shield,'#6366f1')}
+${stat('Cargos',d.roles.length,sy?('No Discord: '+sy.roles+' cargos'):'Hierarquia configurada',I.shield,'#6366f1')}
 </section>
 <section class="grid-dash">
 <div class="card"><div class="card-head"><div><h3 class="card-title">Ações administrativas</h3><p class="small muted">Últimos 7 dias</p></div></div><div class="chart">${bars(week)}</div></div>
@@ -839,6 +883,13 @@ function vAnnounce(){
 <section class="card preview" id="embed-preview">${previewHtml()}</section></div>`;
 }
 function toggleBtn(key,on,action,label){return html`<button class="toggle ${on?'on':''}" data-do="${action}" data-id="${key}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${label}"><span class="knob"></span></button>`;}
+function actionsSection(){
+  const acts=S.db.actions||[];
+  const colors={erro:'#fca5a5',concluido:'#34d399',pendente:'#fbbf24',processando:'#c4b5fd'};
+  return html`<section class="card stack"><div class="row-between"><h3 class="card-title">Ações enviadas ao bot</h3><div class="btn-row"><button class="btn btn-ghost btn-sm" data-do="actions-clear" data-v="concluido">Limpar concluídas</button><button class="btn btn-ghost btn-sm" data-do="actions-clear" data-v="erro">Limpar erros</button></div></div>
+${acts.length?html`<div class="table-wrap"><table><thead><tr><th>Quando</th><th>Ação</th><th>Alvo</th><th>Status</th><th class="right">Ações</th></tr></thead><tbody>${acts.map(a=>html`<tr><td class="small muted">${dDT(a.created_at)}</td><td class="small">${a.kind}</td><td class="small">${a.target_name||a.target_id||a.member_id||'—'}</td><td><span class="tag xs" style="color:${colors[a.status]||'#c4b5fd'}">${a.status}</span>${a.error?html`<div class="xs danger-text">${a.error}</div>`:''}</td><td class="right">${a.status==='erro'?html`<button class="btn btn-ghost btn-sm" data-do="action-retry" data-id="${a.id}">Tentar de novo</button>`:''}</td></tr>`)}</tbody></table></div>`:html`<p class="small dim">Nenhuma ação enviada ainda.</p>`}
+</section>`;
+}
 function vBot(){
   const on=BOT_MODS.filter(b=>S.db.modules[b[0]]).length;
   const st=S.db.settings||{};
@@ -856,6 +907,7 @@ function vBot(){
 <div class="card"><div class="stat-label">Execução no Discord</div><div class="stat-val" style="font-size:18px">Pelo bot</div><div class="stat-sub">As ações são aplicadas pelo processo do bot</div></div>
 </div>
 <section class="card"><h3 class="card-title">Módulos</h3><div class="grid-3">${BOT_MODS.map(([k,name,desc])=>html`<div class="mod"><div class="min0"><div class="strong">${name}</div><div class="small muted">${desc}</div></div>${toggleBtn(k,!!S.db.modules[k],'module',name)}</div>`)}</div></section>
+${actionsSection()}
 <form class="stack" id="bot-settings-form" autocomplete="off">
 <section class="card stack"><h3 class="card-title">Boas-vindas</h3>
 <div class="grid-2"><label class="field"><span class="label">Canal de boas-vindas</span><select class="select" name="welcome_channel">${chOpts(texts,w.channel_id,'Nenhum')}</select></label>
@@ -1066,7 +1118,7 @@ function onClick(e){
     case 'close-nav':S.mobile=false;render();break;
     case 'logout':sb.auth.signOut();break;
     case 'discord-login':onDiscordLogin();break;
-    case 'reload':run(()=>reload(['core','mod','tickets','audit','modules','settings']),'Dados atualizados.');break;
+    case 'reload':run(()=>reload(['core','mod','tickets','audit','modules','settings','actions']),'Dados atualizados.');break;
     case 'dismiss-err':S.loadError='';render();break;
     case 'more-members':S.ui.membersLimit+=150;render();break;
     case 'member':S.drawer='member';S.selMember=id;S.modal=null;render();loadHistory(id);break;
@@ -1086,6 +1138,8 @@ function onClick(e){
     case 'audit-open':S.ui.auditOpen=S.ui.auditOpen===id?null:id;render();break;
     case 'module':run(()=>doToggleModule(id),'Módulo atualizado.');break;
     case 'embed-send':run(doSendEmbed,'Anúncio preparado para envio.');break;
+    case 'actions-clear':run(async()=>{await must(sb.from('bot_actions').delete().eq('status',el.dataset.v));await reload(['actions']);},'Ações removidas.');break;
+    case 'action-retry':run(async()=>{await must(sb.from('bot_actions').update({status:'pendente',error:null}).eq('id',id));await reload(['actions']);},'Ação reenviada ao bot.');break;
     case 'settings-tab':S.ui.settingsTab=id;render();break;
     case 'pref':prefs[id]=!prefs[id];savePrefs();render();break;
     case 'save-prefs':savePrefsFromForm();break;
@@ -1146,7 +1200,7 @@ function onImgError(e){
 function bumpActivity(){S.lastActivity=Date.now();}
 ['pointerdown','keydown','touchstart','scroll'].forEach(ev=>window.addEventListener(ev,bumpActivity,{passive:true,capture:true}));
 setInterval(()=>{if(S.user&&Date.now()-S.lastActivity>CFG.idleMs){S.notice='Sua sessão foi encerrada por inatividade.';sb.auth.signOut();}},15000);
-setInterval(()=>{const a=document.activeElement;const typing=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(S.user&&S.loaded&&!S.modal&&!S.drawer&&!S.busy&&!typing&&document.visibilityState==='visible')reload(['core','mod','tickets','audit','modules','settings']);},CFG.refreshMs);
+setInterval(()=>{const a=document.activeElement;const typing=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(S.user&&S.loaded&&!S.modal&&!S.drawer&&!S.busy&&!typing&&document.visibilityState==='visible')reload(['core','mod','tickets','audit','modules','settings','actions']);},CFG.refreshMs);
 function start(){
   if(window.top!==window.self)document.body.classList.add('framed');
   document.addEventListener('click',onClick);
