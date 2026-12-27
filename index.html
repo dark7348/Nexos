@@ -826,7 +826,7 @@ function vRoles(){
   const q=S.ui.roleSearch.trim().toLowerCase();
   const list=S.db.roles.filter(r=>!q||r.name.toLowerCase().includes(q));
   return html`<div class="toolbar"><div class="search wide"><span class="search-ico">${I.search}</span><input class="input" id="role-search" type="search" maxlength="60" placeholder="Pesquisar cargos" value="${S.ui.roleSearch}" autocomplete="off"></div><button class="btn btn-primary" data-do="role-new">${I.plus}<span>Criar cargo</span></button></div>
-<div class="grid-3">${list.length?list.map(r=>html`<article class="card role-card"><div class="row-between"><div class="row-gap min0"><span class="role-dot" style="background:${r.color};box-shadow:0 0 14px ${r.color}"></span><div class="min0"><div class="strong">${r.name}</div><div class="mono xs dim">Posição ${r.position} · ${S.db.counts.get(r.id)||0} membro(s)</div></div></div><div class="btn-row"><button class="btn btn-ghost btn-sm" data-do="role-edit" data-id="${r.id}">Editar</button><button class="btn btn-ghost btn-sm danger-text" data-do="role-del" data-id="${r.id}">Excluir</button></div></div><div class="chips">${r.perms.slice(0,5).map(p=>html`<span class="tag mono xs">${p}</span>`)}${r.perms.length>5?html`<span class="tag mono xs violet">+${r.perms.length-5}</span>`:''}</div></article>`):html`<div class="card empty">Nenhum cargo encontrado.</div>`}</div>`;
+<div class="grid-3">${list.length?list.map(r=>html`<article class="card role-card"><div class="row-between"><div class="row-gap min0"><span class="role-dot" style="background:${r.color};box-shadow:0 0 14px ${r.color}"></span><div class="min0"><div class="strong">${r.name}</div><div class="mono xs dim">Posição ${r.position} · ${S.db.counts.get(r.id)||0} membro(s)</div><div class="row-gap"><span class="mono xs dim">ID ${r.id}</span><button class="btn btn-ghost btn-sm" data-do="copy-id" data-id="${r.id}">Copiar</button></div></div></div><div class="btn-row"><button class="btn btn-ghost btn-sm" data-do="role-edit" data-id="${r.id}">Editar</button><button class="btn btn-ghost btn-sm danger-text" data-do="role-del" data-id="${r.id}">Excluir</button></div></div><div class="chips">${r.perms.slice(0,5).map(p=>html`<span class="tag mono xs">${p}</span>`)}${r.perms.length>5?html`<span class="tag mono xs violet">+${r.perms.length-5}</span>`:''}</div></article>`):html`<div class="card empty">Nenhum cargo encontrado.</div>`}</div>`;
 }
 function chanLabel(t){return CHL[t]||t;}
 function vChannels(){
@@ -1179,6 +1179,7 @@ function onClick(e){
     case 'actions-clear':run(async()=>{await must(sb.from('bot_actions').delete().eq('status',el.dataset.v));await reload(['actions']);},'Ações removidas.');break;
     case 'action-retry':run(async()=>{await must(sb.from('bot_actions').update({status:'pendente',error:null}).eq('id',id));await reload(['actions']);},'Ação reenviada ao bot.');break;
     case 'verify-del':run(async()=>{await must(sb.from('verify_panels').delete().eq('id',id));await reload(['verify']);},'Painel removido.');break;
+    case 'copy-id':if(navigator.clipboard)navigator.clipboard.writeText(id).then(()=>toast('ID copiado.','ok')).catch(()=>toast('Não foi possível copiar.','warn'));break;
     case 'settings-tab':S.ui.settingsTab=id;render();break;
     case 'pref':prefs[id]=!prefs[id];savePrefs();render();break;
     case 'save-prefs':savePrefsFromForm();break;
