@@ -390,7 +390,8 @@ tickets:async()=>({tickets:await must(sb.from('tickets').select('*').order('crea
 audit:async()=>({audit:await must(sb.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(400))}),
 modules:async()=>({modules:await must(sb.from('bot_modules').select('*'))}),
 settings:async()=>({settings:await must(sb.from('bot_settings').select('*'))}),
-actions:async()=>({actions:await must(sb.from('bot_actions').select('*').order('created_at',{ascending:false}).limit(60))})
+actions:async()=>({actions:await must(sb.from('bot_actions').select('*').order('created_at',{ascending:false}).limit(60))}),
+verify:async()=>({verify:await must(sb.from('verify_panels').select('*').order('created_at',{ascending:false}).limit(50))})
 };
 function buildDb(r){
   const roles=r.roles.map(x=>({id:x.id,name:x.name||'Sem nome',color:hexOr(x.color,'#71717a'),position:Number(x.position)||0,perms:Array.isArray(x.perms)?x.perms:[]})).sort((a,b)=>b.position-a.position||a.name.localeCompare(b.name,'pt-BR'));
@@ -409,7 +410,7 @@ function buildDb(r){
   const tickets=(r.tickets||[]).map(x=>({id:String(x.id),title:x.title||'',userName:x.user_name||'',category:x.category||'',priority:x.priority,status:x.status,staffName:x.staff_name||'Não atribuído',createdAt:x.created_at}));
   const audit=(r.audit||[]).map(x=>({id:String(x.id),category:x.category,action:x.action,details:x.details||{},actorName:x.actor_name||'Sistema',createdAt:x.created_at}));
   const modules={};(r.modules||[]).forEach(x=>{modules[x.key]=!!x.enabled;});
-  return {roles,roleMap,counts,memberAll,memberMap:new Map(memberAll.map(x=>[x.id,x])),members,channels,chById,cats,mod,tickets,audit,modules,settings:Object.fromEntries((r.settings||[]).map(x=>[x.key,x.value||{}])),actions:r.actions||[]};
+  return {roles,roleMap,counts,memberAll,memberMap:new Map(memberAll.map(x=>[x.id,x])),members,channels,chById,cats,mod,tickets,audit,modules,settings:Object.fromEntries((r.settings||[]).map(x=>[x.key,x.value||{}])),actions:r.actions||[],verifyPanels:r.verify||[]};
 }
 async function reload(keys){
   const ep=S.epoch;
@@ -654,7 +655,7 @@ async function enterSession(session){
   S.lastActivity=Date.now();
   S.screen='app';
   render();
-  await reload(['core','mod','tickets','audit','modules','settings','actions']);
+  await reload(['core','mod','tickets','audit','modules','settings','actions','verify']);
   if(ep!==S.epoch)return;
   S.loaded=true;
   render();
@@ -883,6 +884,40 @@ function vAnnounce(){
 <section class="card preview" id="embed-preview">${previewHtml()}</section></div>`;
 }
 function toggleBtn(key,on,action,label){return html`<button class="toggle ${on?'on':''}" data-do="${action}" data-id="${key}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${label}"><span class="knob"></span></button>`;}
+function verifySection(){
+  const list=S.db.verifyPanels||[];
+  const texts=S.db.channels.filter(c=>TEXTLIKE.includes(c.type)).sort(byPos);
+  const colors={erro:'#fca5a5',enviado:'#34d399',pendente:'#fbbf24'};
+  return html`<section class="card stack"><h3 class="card-title">Painéis de verificação</h3>
+<p class="small muted">Cada painel tem o próprio código. Quem clicar no botão e digitar o código certo recebe o cargo escolhido. Os códigos não podem se repetir.</p>
+<form class="stack" id="verify-form" autocomplete="off">
+<div class="grid-2"><label class="field"><span class="label">Nome interno</span><input class="input" name="v_name" maxlength="60" required></label>
+<label class="field"><span class="label">Canal</span><select class="select" name="v_channel" required>${texts.map(c=>html`<option value="${c.id}">${c.name}</option>`)}</select></label></div>
+<div class="grid-2"><label class="field"><span class="label">Título</span><input class="input" name="v_title" maxlength="256"></label>
+<label class="field"><span class="label">Cor (hex)</span><input class="input mono" name="v_color" maxlength="7" value="#8b5cf6"></label></div>
+<label class="field"><span class="label">Descrição</span><textarea class="textarea" name="v_description" maxlength="4000"></textarea></label>
+<div class="grid-2"><label class="field"><span class="label">Rodapé</span><input class="input" name="v_footer" maxlength="200"></label>
+<label class="field"><span class="label">ID do cargo a dar</span><input class="input mono" name="v_role" maxlength="20" required placeholder="ID numérico"></label></div>
+<label class="field"><span class="label">Código (mínimo 4 caracteres, único)</span><input class="input mono" name="v_code" maxlength="64" required></label>
+<div class="btn-row"><button class="btn btn-primary" type="submit">Enviar painel para o canal</button></div>
+</form>
+<div class="stack-sm">${list.length?list.map(p=>html`<div class="mod"><div class="min0"><div class="strong">${p.name}</div><div class="xs dim">Cargo ${p.role_id} · código ${'•'.repeat(Math.min(String(p.code).length,8))}</div>${p.error?html`<div class="xs danger-text">${p.error}</div>`:''}</div><div class="row-gap"><span class="tag xs" style="color:${colors[p.status]||'#c4b5fd'}">${p.status}</span><button class="btn btn-ghost btn-sm" data-do="verify-del" data-id="${p.id}">Remover</button></div></div>`):html`<p class="small dim">Nenhum painel criado.</p>`}</div>
+</section>`;
+}
+async function saveVerifyPanel(fd){
+  const name=clamp(fd.get('v_name'),60);
+  const channel=String(fd.get('v_channel')||'');
+  const role=String(fd.get('v_role')||'').trim();
+  const code=clamp(fd.get('v_code'),64);
+  const color=hexOr(fd.get('v_color'),'#8b5cf6');
+  if(!name)throw new Error('Informe o nome interno.');
+  if(!/^\d{17,20}$/.test(channel))throw new Error('Escolha o canal.');
+  if(!/^\d{17,20}$/.test(role))throw new Error('Informe o ID numérico do cargo.');
+  if(code.length<4)throw new Error('O código precisa ter pelo menos 4 caracteres.');
+  await must(sb.from('verify_panels').insert({name,channel_id:channel,title:clamp(fd.get('v_title'),256),description:clamp(fd.get('v_description'),4000),footer:clamp(fd.get('v_footer'),200),color,role_id:role,code,status:'pendente'}));
+  await audit('Configurações','Criou o painel de verificação '+name,{channel});
+  await reload(['verify','audit']);
+}
 function actionsSection(){
   const acts=S.db.actions||[];
   const colors={erro:'#fca5a5',concluido:'#34d399',pendente:'#fbbf24',processando:'#c4b5fd'};
@@ -907,6 +942,7 @@ function vBot(){
 <div class="card"><div class="stat-label">Execução no Discord</div><div class="stat-val" style="font-size:18px">Pelo bot</div><div class="stat-sub">As ações são aplicadas pelo processo do bot</div></div>
 </div>
 <section class="card"><h3 class="card-title">Módulos</h3><div class="grid-3">${BOT_MODS.map(([k,name,desc])=>html`<div class="mod"><div class="min0"><div class="strong">${name}</div><div class="small muted">${desc}</div></div>${toggleBtn(k,!!S.db.modules[k],'module',name)}</div>`)}</div></section>
+${verifySection()}
 ${actionsSection()}
 <form class="stack" id="bot-settings-form" autocomplete="off">
 <section class="card stack"><h3 class="card-title">Boas-vindas</h3>
@@ -1118,7 +1154,7 @@ function onClick(e){
     case 'close-nav':S.mobile=false;render();break;
     case 'logout':sb.auth.signOut();break;
     case 'discord-login':onDiscordLogin();break;
-    case 'reload':run(()=>reload(['core','mod','tickets','audit','modules','settings','actions']),'Dados atualizados.');break;
+    case 'reload':run(()=>reload(['core','mod','tickets','audit','modules','settings','actions','verify']),'Dados atualizados.');break;
     case 'dismiss-err':S.loadError='';render();break;
     case 'more-members':S.ui.membersLimit+=150;render();break;
     case 'member':S.drawer='member';S.selMember=id;S.modal=null;render();loadHistory(id);break;
@@ -1140,6 +1176,7 @@ function onClick(e){
     case 'embed-send':run(doSendEmbed,'Anúncio preparado para envio.');break;
     case 'actions-clear':run(async()=>{await must(sb.from('bot_actions').delete().eq('status',el.dataset.v));await reload(['actions']);},'Ações removidas.');break;
     case 'action-retry':run(async()=>{await must(sb.from('bot_actions').update({status:'pendente',error:null}).eq('id',id));await reload(['actions']);},'Ação reenviada ao bot.');break;
+    case 'verify-del':run(async()=>{await must(sb.from('verify_panels').delete().eq('id',id));await reload(['verify']);},'Painel removido.');break;
     case 'settings-tab':S.ui.settingsTab=id;render();break;
     case 'pref':prefs[id]=!prefs[id];savePrefs();render();break;
     case 'save-prefs':savePrefsFromForm();break;
@@ -1154,6 +1191,7 @@ function onSubmit(e){
   const f=e.target;
   e.preventDefault();
   if(f.id==='login-form'){onEmailLogin(f);return;}
+  if(f.id==='verify-form'){run(()=>saveVerifyPanel(new FormData(f)),'Painel enviado ao bot.');return;}
   if(f.id==='bot-settings-form'){run(()=>saveBotSettings(new FormData(f)),'Configurações salvas.');return;}
   if(f.id==='role-form'){run(()=>doRoleSave(new FormData(f)),'Enviado ao bot.');return;}
   if(f.id==='channel-form'){run(()=>doChannelSave(new FormData(f)),'Enviado ao bot.');return;}
@@ -1200,7 +1238,7 @@ function onImgError(e){
 function bumpActivity(){S.lastActivity=Date.now();}
 ['pointerdown','keydown','touchstart','scroll'].forEach(ev=>window.addEventListener(ev,bumpActivity,{passive:true,capture:true}));
 setInterval(()=>{if(S.user&&Date.now()-S.lastActivity>CFG.idleMs){S.notice='Sua sessão foi encerrada por inatividade.';sb.auth.signOut();}},15000);
-setInterval(()=>{const a=document.activeElement;const typing=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(S.user&&S.loaded&&!S.modal&&!S.drawer&&!S.busy&&!typing&&document.visibilityState==='visible')reload(['core','mod','tickets','audit','modules','settings','actions']);},CFG.refreshMs);
+setInterval(()=>{const a=document.activeElement;const typing=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);if(S.user&&S.loaded&&!S.modal&&!S.drawer&&!S.busy&&!typing&&document.visibilityState==='visible')reload(['core','mod','tickets','audit','modules','settings','actions','verify']);},CFG.refreshMs);
 function start(){
   if(window.top!==window.self)document.body.classList.add('framed');
   document.addEventListener('click',onClick);
