@@ -884,6 +884,40 @@ function vAnnounce(){
 <section class="card preview" id="embed-preview">${previewHtml()}</section></div>`;
 }
 function toggleBtn(key,on,action,label){return html`<button class="toggle ${on?'on':''}" data-do="${action}" data-id="${key}" role="switch" aria-checked="${on?'true':'false'}" aria-label="${label}"><span class="knob"></span></button>`;}
+function ticketMenuSection(){
+  const cfg=(S.db.settings||{}).ticket_menu||{};
+  const texts=S.db.channels.filter(c=>TEXTLIKE.includes(c.type)).sort(byPos);
+  const cats=S.db.channels.filter(c=>c.type==='category').sort(byPos);
+  const types=Array.isArray(cfg.types)?cfg.types:[];
+  const chOpts=(list,sel,empty)=>html`<option value="">${empty}</option>${list.map(c=>html`<option value="${c.id}" ${c.id===sel?'selected':''}>${c.name}</option>`)}`;
+  const rows=Array.from({length:5},(_,i)=>{const ty=types[i]||{};return html`<div class="grid-2"><label class="field"><span class="label">Tipo ${i+1} (nome)</span><input class="input" name="tm_label_${i}" maxlength="80" value="${ty.label||''}" placeholder="Ex.: Suporte"></label><label class="field"><span class="label">Descrição</span><input class="input" name="tm_desc_${i}" maxlength="100" value="${ty.description||''}"></label></div>`;});
+  return html`<section class="card stack"><h3 class="card-title">Painel de tickets (menu)</h3>
+<p class="small muted">O bot publica o menu no canal escolhido. O membro escolhe o tipo, escreve o motivo, e o bot cria o canal do ticket com os botões Assumir e Fechar. Só 1 ticket por pessoa. Ao fechar, o log vai para o canal de logs e o membro recebe uma avaliação no privado.</p>
+<form class="stack" id="ticket-menu-form" autocomplete="off">
+<div class="grid-2"><label class="field"><span class="label">Canal do menu</span><select class="select" name="tm_channel">${chOpts(texts,cfg.channel_id,'Nenhum')}</select></label>
+<label class="field"><span class="label">Categoria dos tickets</span><select class="select" name="tm_category">${chOpts(cats,cfg.category_id,'Nenhuma')}</select></label></div>
+<div class="grid-2"><label class="field"><span class="label">Título</span><input class="input" name="tm_title" maxlength="256" value="${cfg.title||''}"></label>
+<label class="field"><span class="label">Cor (hex)</span><input class="input mono" name="tm_color" maxlength="7" value="${cfg.color||'#8b5cf6'}"></label></div>
+<label class="field"><span class="label">Descrição</span><textarea class="textarea" name="tm_description" maxlength="4000">${cfg.description||''}</textarea></label>
+<label class="field"><span class="label">Rodapé</span><input class="input" name="tm_footer" maxlength="200" value="${cfg.footer||''}"></label>
+<div class="grid-2"><label class="field"><span class="label">Equipe Staff (cargo)</span><select class="select" name="tm_staff">${chOpts(S.db.roles,cfg.staff_role_id,'Nenhum')}</select></label>
+<label class="field"><span class="label">Canal de logs de ticket</span><select class="select" name="tm_logs">${chOpts(texts,cfg.logs_channel_id,'Nenhum')}</select></label></div>
+<label class="field"><span class="label">Canal de avaliação do staff</span><select class="select" name="tm_eval">${chOpts(texts,cfg.eval_channel_id,'Nenhum')}</select></label>
+<div class="field"><span class="label">Tipos de ticket (até 5, deixe o nome vazio para não usar)</span></div>
+${rows}
+<div class="btn-row"><button class="btn btn-primary" type="submit">Salvar e publicar menu</button></div>
+</form></section>`;
+}
+async function saveTicketMenu(fd){
+  const snow=k=>{const v=String(fd.get(k)||'');return /^\d{17,20}$/.test(v)?v:null;};
+  const types=[];
+  for(let i=0;i<5;i++){const label=clamp(fd.get('tm_label_'+i),80);if(!label)continue;types.push({id:'m'+(i+1),label,description:clamp(fd.get('tm_desc_'+i),100)});}
+  const value={channel_id:snow('tm_channel'),category_id:snow('tm_category'),title:clamp(fd.get('tm_title'),256),color:hexOr(fd.get('tm_color'),'#8b5cf6'),description:clamp(fd.get('tm_description'),4000),footer:clamp(fd.get('tm_footer'),200),staff_role_id:snow('tm_staff'),logs_channel_id:snow('tm_logs'),eval_channel_id:snow('tm_eval'),types};
+  if(!value.channel_id||!value.category_id||!value.staff_role_id||!types.length)throw new Error('Preencha canal, categoria, equipe e pelo menos um tipo.');
+  await must(sb.from('bot_settings').upsert({key:'ticket_menu',value,updated_at:new Date().toISOString()}));
+  await audit('Configurações','Atualizou o painel de tickets (menu)',{channel:value.channel_id});
+  await reload(['settings','audit']);
+}
 function verifySection(){
   const list=S.db.verifyPanels||[];
   const texts=S.db.channels.filter(c=>TEXTLIKE.includes(c.type)).sort(byPos);
@@ -944,6 +978,7 @@ function vBot(){
 <div class="card"><div class="stat-label">Execução no Discord</div><div class="stat-val" style="font-size:18px">Pelo bot</div><div class="stat-sub">As ações são aplicadas pelo processo do bot</div></div>
 </div>
 <section class="card"><h3 class="card-title">Módulos</h3><div class="grid-3">${BOT_MODS.map(([k,name,desc])=>html`<div class="mod"><div class="min0"><div class="strong">${name}</div><div class="small muted">${desc}</div></div>${toggleBtn(k,!!S.db.modules[k],'module',name)}</div>`)}</div></section>
+${ticketMenuSection()}
 ${verifySection()}
 ${actionsSection()}
 <form class="stack" id="bot-settings-form" autocomplete="off">
@@ -1194,6 +1229,7 @@ function onSubmit(e){
   const f=e.target;
   e.preventDefault();
   if(f.id==='login-form'){onEmailLogin(f);return;}
+  if(f.id==='ticket-menu-form'){run(()=>saveTicketMenu(new FormData(f)),'Menu de tickets salvo.');return;}
   if(f.id==='verify-form'){run(()=>saveVerifyPanel(new FormData(f)),'Painel enviado ao bot.');return;}
   if(f.id==='bot-settings-form'){run(()=>saveBotSettings(new FormData(f)),'Configurações salvas.');return;}
   if(f.id==='role-form'){run(()=>doRoleSave(new FormData(f)),'Enviado ao bot.');return;}
